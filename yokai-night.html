@@ -86,8 +86,9 @@ h1{font-size:clamp(38px,6vw,60px);color:var(--moon)}
 #bParty span{width:68px;height:68px;border-radius:50%;background:rgba(9,14,36,.9);display:grid;place-content:center;font-size:13px}
 #bParty.ready span{box-shadow:inset 0 0 18px #ff8a5c}
 #bParty.lock{opacity:.5}
-#party{display:flex;gap:6px;margin-top:8px}
-#party span{width:36px;height:36px;border-radius:50%;display:grid;place-content:center;font:800 13px/1 "Shippori Mincho",serif;background:rgba(9,14,36,.7);border:1px solid rgba(246,231,184,.15);color:rgba(246,231,184,.28)}
+#party{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px;max-width:200px}
+#party span{width:34px;height:34px;border-radius:50%;display:grid;place-content:center;font:800 12px/1 "Shippori Mincho",serif;background:rgba(9,14,36,.7);border:1px solid rgba(246,231,184,.15);color:rgba(246,231,184,.28)}
+#party span.l{font-size:9px;letter-spacing:-.05em}
 #party span.on{color:#0a1230;background:var(--a);border-color:var(--a)}
 #stam{display:block;height:4px;width:40px;margin:4px auto 0;border-radius:2px;background:rgba(255,255,255,.15);overflow:hidden}
 #stam b{display:block;height:100%;background:var(--c)}
@@ -313,6 +314,30 @@ const SPOTS={tengu:[],yuki:[],oni:[]};let wfTex;
   g.position.set(x,y,z);g.rotation.y=yaw;scene.add(g);colliders.push({x:x-dx*2.6,z:z-dz*2.6,r:3.2});blocked.push({x,z,r:6});
   SPOTS.oni.push({x:x+dx*1.8,z:z+dz*1.8,cx:x,cz:z,y,yaw})}}
 
+// lowland hiding places: river, town and forest
+Object.assign(SPOTS,{kappa:[],tanuki:[],neko:[],tsukumogami:[],kitsune:[],kodama:[]});
+{const fspot=r=>{for(let i=0;i<800;i++){const x=R(-80,85),z=R(-78,80);if(zone(x,z)==='forest'&&x>riverX(z)+16&&free(x,z,r))return{x,z,y:groundY(x,z)}}const z=R(-60,60);return{x:72,z,y:groundY(72,z)}};
+ for(const z of[-72,8,68])SPOTS.kappa.push({x:riverX(z),z,y:WATER});
+ const hs=houses.slice().sort(()=>Math.random()-.5);
+ for(let i=0;i<3;i++){const h=hs[i%hs.length];SPOTS.neko.push({x:h.x,z:h.z,y:groundY(h.x,h.z)})}
+ for(let i=0;i<3;i++){const h=hs[(i+3)%hs.length],x=h.x+Math.cos(h.r)*2.1+Math.sin(h.r)*2.75,z=h.z-Math.sin(h.r)*2.1+Math.cos(h.r)*2.75;SPOTS.tsukumogami.push({x,z,y:groundY(x,z),yaw:h.r});colliders.push({x,z,r:.35})}
+ for(let i=0;i<3;i++){const s=fspot(4);s.yaw=R(0,TAU);SPOTS.tanuki.push(s);blocked.push({x:s.x,z:s.z,r:3})}
+ const st=M('#86837c'),fx=M('#cfcac0'),vr=M('#b8322a');
+ for(let i=0;i<3;i++){const s=fspot(5),g=new THREE.Group();
+  mesh(new THREE.BoxGeometry(1.4,.5,1.2),M('#77746c'),0,.25,0,g);mesh(new THREE.BoxGeometry(.9,.8,.8),vr,0,.9,0,g);mesh(new THREE.ConeGeometry(.9,.5,4),M('#2c2a2e'),0,1.55,0,g).rotation.y=Math.PI/4;
+  for(const sd of[-1,1]){mesh(new THREE.BoxGeometry(.35,.4,.35),st,sd*1.1,.2,.9,g);mesh(new THREE.ConeGeometry(.15,.5,5),fx,sd*1.1,.65,.9,g);mesh(new THREE.SphereGeometry(.11,6,4),fx,sd*1.1,.95,.95,g);
+   for(const e of[-1,1])mesh(new THREE.ConeGeometry(.04,.12,3),fx,sd*1.1+e*.06,1.08,.93,g);mesh(new THREE.CylinderGeometry(.12,.16,.08,6),vr,sd*1.1,.78,.92,g);mesh(new THREE.CylinderGeometry(.06,.07,1.6,6),M('#c8372a'),sd*.75,.8,2.1,g)}
+  mesh(new THREE.BoxGeometry(2,.14,.18),M('#1c1416'),0,1.66,2.1,g);mesh(new THREE.BoxGeometry(1.6,.1,.12),M('#c8372a'),0,1.4,2.1,g);
+  g.position.set(s.x,s.y,s.z);g.rotation.y=R(0,TAU);scene.add(g);colliders.push({x:s.x,z:s.z,r:1});blocked.push({x:s.x,z:s.z,r:5});SPOTS.kitsune.push(s)}
+ const bk=M('#3a2c22');
+ for(let i=0;i<3;i++){const s=fspot(6),g=new THREE.Group();
+  mesh(new THREE.CylinderGeometry(.9,1.5,7,8),bk,0,3.5,0,g);
+  for(let k=0;k<4;k++){const a=k/4*TAU+R(-.3,.3);mesh(new THREE.CylinderGeometry(.25,.45,4,6),bk,Math.sin(a)*1.4,6.5,Math.cos(a)*1.4,g).rotation.set(Math.cos(a)*.7,0,-Math.sin(a)*.7);
+   mesh(new THREE.ConeGeometry(.5,1.6,5),bk,Math.sin(a+.8)*1.5,.4,Math.cos(a+.8)*1.5,g).rotation.set(Math.cos(a+.8)*1.1,0,-Math.sin(a+.8)*1.1)}
+  for(let k=0;k<6;k++){const c=mesh(new THREE.IcosahedronGeometry(R(2.2,3),0),M('#22402a'),R(-2.5,2.5),R(8,10),R(-2.5,2.5),g);c.receiveShadow=true}
+  mesh(new THREE.TorusGeometry(1.34,.12,5,16),M('#c9b070'),0,2.2,0,g).rotation.x=Math.PI/2;
+  g.position.set(s.x,s.y-.2,s.z);g.rotation.y=R(0,TAU);scene.add(g);colliders.push({x:s.x,z:s.z,r:1.6});blocked.push({x:s.x,z:s.z,r:6});SPOTS.kodama.push(s)}}
+
 // trees
 {const trees=[],round=[];
  const addT=(x,z,arr,r=1.6)=>{arr.push({x,z,h:R(8,14)});blocked.push({x,z,r});colliders.push({x,z,r:.5})};
@@ -484,6 +509,34 @@ function makeOni(){const g=new THREE.Group(),Rd=M('#b02e28'),Ti=M('#e0a52e'),Bk=
  mesh(new THREE.CylinderGeometry(.2,.09,2,8),Ir,0,.85,0,club);
  for(let i=0;i<12;i++){const a=i*2.1,y=.6+(i%6)*.22,r=.11+y*.045;mesh(new THREE.OctahedronGeometry(.06,0),M('#8a8a92'),Math.sin(a)*r,y,Math.cos(a)*r,club)}
  g.userData={legs,arms,club};return g}
+function makeKasa(){const g=new THREE.Group(),Pa=M('#c4482f'),Pd=M('#8a2e1e'),Wd=M('#5a4028');
+ mesh(new THREE.ConeGeometry(.46,1.6,10),Pa,0,1.55,0,g);
+ for(let i=0;i<5;i++){const a=i/5*TAU+.3;mesh(new THREE.BoxGeometry(.03,1.5,.03),Pd,Math.sin(a)*.25,1.5,Math.cos(a)*.25,g).rotation.set(-Math.cos(a)*.28,0,Math.sin(a)*.28)}
+ mesh(new THREE.CylinderGeometry(.03,.03,.35,5),Wd,0,2.5,0,g);mesh(new THREE.CylinderGeometry(.2,.26,.1,10),Pd,0,.8,0,g);
+ const eye=new THREE.Group();eye.position.set(0,1.45,.25);g.add(eye);mesh(new THREE.SphereGeometry(.16,8,6),M('#f2ead8'),0,0,0,eye).scale.z=.5;const pu=new THREE.Mesh(new THREE.SphereGeometry(.07,6,4),BM(0x111111));pu.position.z=.07;eye.add(pu);
+ const tongue=mesh(new THREE.BoxGeometry(.14,.5,.04),M('#d84a6a'),0,.9,.4,g);tongue.rotation.x=.3;
+ const leg=limb(g,0,.8,0,new THREE.CylinderGeometry(.045,.045,.75,5),Wd,-.37),geta=mesh(new THREE.BoxGeometry(.24,.07,.4),M('#6b4a2a'),0,-.78,.05,leg);
+ const arms=[-1,1].map(s=>{const a=limb(g,s*.36,1.25,0,new THREE.CylinderGeometry(.025,.025,.5,4),Wd,-.25);a.rotation.z=s*.6;return a});
+ g.userData={legs:[leg],arms,eye,tongue,geta,hop:1};return g}
+function makeKitsune(){const g=new THREE.Group(),W=M('#f1ece2'),Rd=M('#d8452f'),Gd=M('#e8b23a');
+ mesh(new THREE.SphereGeometry(.38,8,6),W,0,.7,0,g).scale.set(.85,.8,1.5);
+ mesh(new THREE.SphereGeometry(.24,6,5),W,0,.95,.45,g);
+ mesh(new THREE.SphereGeometry(.26,7,5),W,0,1.2,.62,g).scale.set(1,.9,1.05);
+ mesh(new THREE.ConeGeometry(.12,.36,6),W,0,1.13,.95,g).rotation.x=Math.PI/2;mesh(new THREE.SphereGeometry(.045,5,4),M('#1a1416'),0,1.13,1.13,g);
+ for(const s of[-1,1]){mesh(new THREE.ConeGeometry(.1,.3,4),W,s*.14,1.45,.58,g);mesh(new THREE.ConeGeometry(.05,.18,4),Rd,s*.14,1.44,.63,g);mesh(new THREE.BoxGeometry(.05,.14,.02),Rd,s*.1,1.3,.86,g).rotation.z=s*.4}
+ eyes(g,0xffd23f,1.22,.86,.1,.04);
+ mesh(new THREE.TorusGeometry(.22,.045,4,10),Rd,0,1.02,.5,g).rotation.x=1.2;
+ const legs=[[.15,.35],[-.15,.35],[.15,-.35],[-.15,-.35]].map(([x,z])=>limb(g,x,.5,z,new THREE.CylinderGeometry(.06,.05,.5,5),W,-.25));
+ const tails=[0,1,2].map(i=>{const t=new THREE.Group();t.position.set(0,.75,-.5);t.rotation.set(.7,(i-1)*.55,0);g.add(t);mesh(new THREE.SphereGeometry(.2,7,5),W,0,0,-.55,t).scale.set(1,1,3.2);mesh(new THREE.SphereGeometry(.15,6,4),Gd,0,0,-1.15,t);return t});
+ g.userData={legs,arms:[],ktails:tails};return g}
+function makeKodama(){const g=new THREE.Group(),W=M('#e6efe0',{emissive:0x26302a}),Bk=BM(0x0a0a0a);
+ mesh(new THREE.CylinderGeometry(.13,.2,.5,7),W,0,.45,0,g);
+ const head=new THREE.Group();head.position.y=.95;g.add(head);mesh(new THREE.SphereGeometry(.28,8,6),W,0,0,0,head).scale.set(1,1.1,.95);
+ for(const s of[-1,1])mesh(new THREE.SphereGeometry(.06,6,4),Bk,s*.1,.04,.24,head).castShadow=false;mesh(new THREE.SphereGeometry(.05,6,4),Bk,0,-.11,.25,head).scale.y=1.5;
+ const legs=[-1,1].map(s=>limb(g,s*.08,.22,0,new THREE.CylinderGeometry(.05,.05,.22,5),W,-.11));
+ const arms=[-1,1].map(s=>{const a=limb(g,s*.2,.62,0,new THREE.CylinderGeometry(.04,.035,.3,5),W,-.15);a.rotation.z=s*.3;return a});
+ const au=glow(0xd8ffd0,1.6,.25);au.position.y=.8;g.add(au);
+ g.userData={legs,arms,head};return g}
 
 /* ---------- yokai definitions ---------- */
 const YK={
@@ -497,16 +550,34 @@ function placeMenu(){for(const k in menuM){const g=menuM[k],x=SX,z=SZ+stageZ[k];
 const STONE=M('#8a8a86'),SHADE=new THREE.MeshPhongMaterial({color:0x0e1220,flatShading:true,transparent:true,opacity:.75});
 function setSkin(g,mat){g.traverse(o=>{if(!o.isMesh)return;const base=o.userData.orig||o.material;if(base.isMeshBasicMaterial)return;o.userData.orig=base;o.material=mat||base})}
 
-/* ---------- mountain allies ---------- */
+/* ---------- hidden allies ---------- */
 const ALLY={
+ kappa:{name:'Kappa',kj:'河童',col:YK.kappa.col,make:makeKappa,start:1,sense:'Bubbles rise from the riverbed… a Kappa is near',join:'It bursts from the river, dish brimming, to join your parade.'},
+ tanuki:{name:'Tanuki',kj:'狸',col:YK.tanuki.col,make:makeTanuki,start:1,sense:'A soft pon-pon of belly drumming… a Tanuki is near',join:'One of the stone statues was a Tanuki all along!'},
+ neko:{name:'Neko-mata',kj:'猫又',col:YK.neko.col,make:makeNeko,start:1,sense:'Blue ghost-fire flickers on a rooftop… a Neko-mata is near',join:'It leaps down from the roof, both tails ablaze.'},
+ tsukumogami:{name:'Tsukumogami',kj:'付喪神',col:'#e8784a',make:makeKasa,sense:'Something old creaks and giggles… a Tsukumogami is near',join:'A forgotten umbrella opens one eye and hops after you.'},
+ kitsune:{name:'Kitsune',kj:'狐',col:'#ffb347',make:makeKitsune,sense:'Foxfire dances between the trees… a Kitsune is near',join:'The fox of the little shrine trots out to follow you.'},
+ kodama:{name:'Kodama',kj:'木霊',col:'#cfeec0',make:makeKodama,sense:'A hollow clacking echoes from an old tree… a Kodama is near',join:'A little tree spirit rattles its head and tags along.'},
  tengu:{name:'Tengu',kj:'天狗',col:'#ff8a5c',make:makeTengu,sense:'Feathers drift on a sudden wind… a Tengu is near',join:'It drops from an ancient cedar to join your parade.'},
  yuki:{name:'Yuki-Onna',kj:'雪女',col:'#bfe6ff',make:makeYuki,sense:'The air turns bitterly cold… a Yuki-Onna is near',join:'She rises from the snow and drifts after you.'},
  oni:{name:'Oni',kj:'鬼',col:'#ff5a4a',make:makeOni,sense:'Heavy snoring echoes from the rocks… an Oni is near',join:'It shoulders its iron club and stomps after you.'}};
 const A={},party=[],PCD=14,CLN=28;
 for(const k in ALLY){A[k]={k,d:ALLY[k],g:ALLY[k].make(),found:false,s:SPOTS[k][0],x:0,z:0,yaw:0,ty:0,ph:0,join:0,act:0,snd:0};A[k].g.visible=false;scene.add(A[k].g)}
 function cluePts(color,size,add){const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.BufferAttribute(new Float32Array(CLN*3),3));const p=new THREE.Points(geo,new THREE.PointsMaterial({color,size,map:GLOW,transparent:true,depthWrite:false,blending:add?THREE.AdditiveBlending:THREE.NormalBlending}));p.frustumCulled=false;p.visible=false;scene.add(p);return p}
-const CLUE={tengu:cluePts(0xd8d0ea,.55,false),yuki:cluePts(0xd4f2ff,.4,true),oni:new THREE.Group()};
-for(const s of[-1,1]){const e=glow(0xff3a20,.7,1);e.position.set(s*.3,.8,.7);CLUE.oni.add(e)}CLUE.oni.visible=false;scene.add(CLUE.oni);
+const CLUE={tengu:cluePts(0xd8d0ea,.55,false),yuki:cluePts(0xd4f2ff,.4,true)};
+for(const k of['oni','kappa','tanuki','neko','tsukumogami','kitsune','kodama']){CLUE[k]=new THREE.Group();CLUE[k].visible=false;scene.add(CLUE[k])}
+for(const s of[-1,1]){const e=glow(0xff3a20,.7,1);e.position.set(s*.3,.8,.7);CLUE.oni.add(e)}
+{const cu=mesh(new THREE.CylinderGeometry(.09,.09,.5,6),M('#3f7a2c'),0,WATER+.06,0,CLUE.kappa);cu.rotation.z=Math.PI/2;cu.castShadow=false;
+ const bg=new THREE.BufferGeometry();bg.setAttribute('position',new THREE.BufferAttribute(new Float32Array(12*3),3));CLUE.kappa.add(new THREE.Points(bg,new THREE.PointsMaterial({color:0xcfeaff,size:.22,map:GLOW,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending})));CLUE.kappa.children[1].frustumCulled=false}
+CLUE.tanuki.add(glow(0x9fe070,.9,.9));
+for(const s of[-1,1]){const f=glow(0x6fb8ff,1.2,.95);f.position.x=s*.5;CLUE.neko.add(f)}
+for(let i=0;i<4;i++)CLUE.kitsune.add(glow(i%2?0xffa040:0x7fc0ff,1.1,.9));
+for(let i=0;i<4;i++){const e=glow(0xeaffe0,.5,.9),a=i/4*TAU+.4;e.position.set(Math.sin(a)*1.9,.5,Math.cos(a)*1.9);CLUE.kodama.add(e)}
+// look-alike decoys at the hiding places that aren't the real one this night
+function kasaPose(g,dis){const U=g.userData;U.eye.visible=U.tongue.visible=U.geta.visible=!dis;U.arms.forEach(a=>a.visible=!dis);g.rotation.set(dis?-.35:0,g.rotation.y,0)}
+function statue(g,on){setSkin(g,on?STONE:null);g.traverse(o=>{if(o.isMesh&&o.material.isMeshBasicMaterial)o.visible=!on})}
+for(const s of SPOTS.tanuki){const g=makeTanuki();statue(g,true);g.position.set(s.x,s.y,s.z);g.rotation.y=s.yaw;scene.add(g);s.decoy=g}
+for(const s of SPOTS.tsukumogami){const g=makeKasa();g.position.set(s.x,s.y,s.z);g.rotation.y=s.yaw;kasaPose(g,true);scene.add(g);s.decoy=g}
 const ICEGEO=new THREE.IcosahedronGeometry(1,0),ICEMAT=new THREE.MeshPhongMaterial({color:0xaee0ff,emissive:0x1e4a70,transparent:true,opacity:.5,flatShading:true,shininess:90,depthWrite:false});
 // ambient snowfall around the camera in the mountains
 const SNN=500,snowGeo=new THREE.BufferGeometry(),snowB=[];
@@ -536,7 +607,19 @@ const SFX={
  tengu(){noise(1.1,.35,400,'bandpass',0,3000);noise(.8,.25,2500,'bandpass',.25,500);tone(700,.25,'sawtooth',.05,420,.1)},
  yuki(){[1568,2093,2637,3136].forEach((f,i)=>tone(f,1.1,'sine',.06,f*.98,i*.09));noise(1.2,.12,4000,'highpass',0,7000)},
  oni(){tone(90,.9,'sawtooth',.18,45);tone(48,.8,'sine',.7,28,.35);noise(.6,.45,160,'lowpass',.35)},
- sense(k,v){if(k==='oni')noise(1.1,.04+.2*v,140,'lowpass',0,60);else if(k==='yuki'){tone(2349,.9,'sine',.012+.04*v);tone(3136,.7,'sine',.008+.03*v,0,.2)}else for(let i=0;i<3;i++)noise(.09,.02+.1*v,900,'bandpass',i*.12)},
+ tsukumogami(){tone(220,.15,'square',.08,330);tone(330,.15,'square',.08,440,.15);noise(.4,.2,600,'bandpass',.3,200);tone(700,.3,'triangle',.1,1200,.4)},
+ kitsune(){tone(900,.18,'sawtooth',.08,1500);tone(900,.22,'sawtooth',.08,1600,.25);[660,880,1320].forEach((f,i)=>tone(f,.8,'sine',.07,0,.5+i*.1))},
+ kodama(){for(let i=0;i<8;i++)noise(.05,.25,1500+i*120,'bandpass',i*.08);tone(520,1,'sine',.05,260,.6)},
+ sense(k,v){const q=.02+.1*v;({
+  oni:()=>noise(1.1,.04+.2*v,140,'lowpass',0,60),
+  yuki:()=>{tone(2349,.9,'sine',.012+.04*v);tone(3136,.7,'sine',.008+.03*v,0,.2)},
+  tengu:()=>{for(let i=0;i<3;i++)noise(.09,q,900,'bandpass',i*.12)},
+  kappa:()=>{for(let i=0;i<4;i++)tone(R(500,900),.06,'sine',q*.6,R(1200,1600),i*.1)},
+  tanuki:()=>{tone(130,.3,'sine',q*2,50);tone(130,.3,'sine',q*2,50,.35)},
+  neko:()=>tone(600,.6,'triangle',q*.4,900),
+  tsukumogami:()=>{tone(90,.4,'sawtooth',q*.4,70);tone(900,.15,'square',q*.15,1300,.45)},
+  kitsune:()=>{tone(1100,.12,'sawtooth',q*.3,1600);tone(1100,.12,'sawtooth',q*.3,1600,.2)},
+  kodama:()=>{for(let i=0;i<5;i++)noise(.04,q,1800,'bandpass',i*.09)}})[k]()},
  parade(){tone(110,2.2,'sine',.35);tone(165,2,'triangle',.08);for(const k of party)SFX[k]()}};
 setInterval(()=>{if(!AC||muted||document.hidden||paused)return;const f=R(3800,4700);for(let i=0;i<3;i++)tone(f,.035,'sine',.018,0,i*.07)},650);
 
@@ -580,7 +663,8 @@ function planPath(p,tx,tz){p.path=[];const s1=Math.sign(p.x-riverX(p.z)),s2=Math
 function newTarget(p){let tx=0,tz=0;for(let i=0;i<30;i++){tx=R(-86,86);tz=R(-86,86);const zn=zone(tx,tz);if(zn==='river')continue;if(p.home&&zn!==p.home&&i<25)continue;break}planPath(p,tx,tz)}
 function stepTo(e,tx,tz,spd,dt){const dx=tx-e.x,dz=tz-e.z,d=Math.hypot(dx,dz);if(d<.01)return d;const s=Math.min(d,spd*dt);e.x+=dx/d*s;e.z+=dz/d*s;e.ty=Math.atan2(dx,dz);return d}
 function collide(e,rad){for(const c of colliders){const dx=e.x-c.x,dz=e.z-c.z,rr=c.r+rad,d2=dx*dx+dz*dz;if(d2<rr*rr&&d2>1e-6){const d=Math.sqrt(d2);e.x=c.x+dx/d*rr;e.z=c.z+dz/d*rr}}e.x=clamp(e.x,-LIM,LIM);e.z=clamp(e.z,ZMIN,LIM)}
-function perceive(e,range,fov){if(!P||P.hidden||P.dead)return 0;const dx=P.x-e.x,dz=P.z-e.z,d=Math.hypot(dx,dz);let r=range;if(zone(P.x,P.z)==='forest')r*=.7;if(P.cover)r*=.6;if(P.inWater&&P.type==='kappa')r*=.6;if(d>r)return 0;if(fov<TAU&&d>2.5&&Math.abs(angDiff(e.yaw,Math.atan2(dx,dz)))>fov/2)return 0;return 1.2*(1-d/r)+.35}
+const unseen=()=>!P||P.hidden||P.dead||P.illusion>0;
+function perceive(e,range,fov){if(unseen())return 0;const dx=P.x-e.x,dz=P.z-e.z,d=Math.hypot(dx,dz);let r=range;if(zone(P.x,P.z)==='forest')r*=.7;if(P.cover)r*=.6;if(P.inWater&&P.type==='kappa')r*=.6;if(d>r)return 0;if(fov<TAU&&d>2.5&&Math.abs(angDiff(e.yaw,Math.atan2(dx,dz)))>fov/2)return 0;return 1.2*(1-d/r)+.35}
 function alertGuards(x,z,rad){for(const q of people)if(q.armed&&q.state!=='chase'&&q.state!=='strike'&&q.state!=='frozen'&&q.state!=='flee'&&Math.hypot(q.x-x,q.z-z)<rad){q.state='search';q.last={x,z};q.t=6;q.detect=Math.max(q.detect,.4)}}
 function updPerson(p,dt){
  const dx=P.x-p.x,dz=P.z-p.z,dist=Math.hypot(dx,dz),wet=inWater(p.x,p.z)?.5:1;let mv=0;
@@ -593,9 +677,9 @@ function updPerson(p,dt){
  switch(p.state){
   case 'walk':if(p.idle>0){p.idle-=dt;if(Math.random()<dt*.6)p.ty=p.yaw+R(-1.5,1.5)}else if(!p.path.length)newTarget(p);else{const w=p.path[0];mv=p.spd*wet;if(stepTo(p,w.x,w.z,mv,dt)<.8){p.path.shift();if(!p.path.length)p.idle=R(1,4)}}break;
   case 'flee':{p.t-=dt;const fx=p.x-p.from.x,fz=p.z-p.from.z,d=Math.hypot(fx,fz)||1;mv=5.4*wet;stepTo(p,p.x+fx/d*3,p.z+fz/d*3,mv,dt);if(p.t<=0){p.state='walk';p.path=[];p.idle=R(1,3)}break}
-  case 'chase':{if(P.hidden||P.dead){p.state='search';p.t=6;break}p.last={x:P.x,z:P.z};if(dist>24){p.lost+=dt;if(p.lost>3){p.state='search';p.t=5;break}}else p.lost=0;
+  case 'chase':{if(unseen()){p.state='search';p.t=6;break}p.last={x:P.x,z:P.z};if(dist>24){p.lost+=dt;if(p.lost>3){p.state='search';p.t=5;break}}else p.lost=0;
    mv=(p.kind==='samurai'?5.9:5.6)*wet;stepTo(p,P.x,P.z,mv,dt);if(dist<1.7){p.state='strike';p.t=.42;SFX.swish()}break}
-  case 'strike':p.ty=Math.atan2(dx,dz);p.t-=dt;if(p.t<=0){if(dist<2.6&&!P.hidden&&!P.dead)kill(p.kind);else p.state='chase'}break;
+  case 'strike':p.ty=Math.atan2(dx,dz);p.t-=dt;if(p.t<=0){if(dist<2.6&&!unseen())kill(p.kind);else p.state='chase'}break;
   case 'search':{p.t-=dt;if(p.last&&stepTo(p,p.last.x,p.last.z,3.2*wet,dt)>1)mv=3.2*wet;else if(Math.random()<dt)p.ty=p.yaw+R(-2,2);if(p.t<=0){p.state='walk';p.path=[];p.idle=1}break}
   case 'frozen':p.t-=dt;if(p.t<=0){if(p.after==='flee'){p.state='flee';p.t=R(4,6)}else{p.state='search';p.t=4;p.last={x:P.x,z:P.z}}}break}
  if(p.kx||p.kz){p.x+=p.kx*dt;p.z+=p.kz*dt;const f=Math.exp(-dt*2.5);p.kx*=f;p.kz*=f;if(Math.abs(p.kx)+Math.abs(p.kz)<.1)p.kx=p.kz=0}
@@ -627,10 +711,10 @@ function updGasha(dt){
  const r=perceive(G,28,TAU)*1.1;
  if(r>0)G.meter+=r*dt;else G.meter=Math.max(0,G.meter-.25*dt);
  if(G.meter>=1&&!G.hunt){G.hunt=true;G.meter=1;SFX.roar();banner('It sees you!','Break its line of sight. Hide!',true)}
- if(G.hunt){if(P.hidden||P.dead){G.lost+=dt;if(G.lost>1.5){G.hunt=false;G.meter=.3}}else{G.lost=0;tx=P.x;tz=P.z}spd=6}
+ if(G.hunt){if(unseen()){G.lost+=dt;if(G.lost>1.5){G.hunt=false;G.meter=.3}}else{G.lost=0;tx=P.x;tz=P.z}spd=6}
  else{G.rt-=dt;if(G.rt<=0){G.rt=6;G.tx=clamp(P.x+R(-16,16),-85,85);G.tz=clamp(P.z+R(-16,16),-160,85)}tx=G.tx;tz=G.tz}
  maxDet=Math.max(maxDet,G.hunt?1:G.meter);
- if(G.state==='grab'){G.t-=dt;const k=1-G.t/.9;U.arms[1].rotation.x=-k*1.9;U.arms[1].userData.el.rotation.x=-k*.6;U.jaw.rotation.x=k*.5;if(G.t<=0){if(dist<10&&!P.hidden&&!P.dead)kill('gasha');G.state='roam';U.arms[1].rotation.x=0}}
+ if(G.state==='grab'){G.t-=dt;const k=1-G.t/.9;U.arms[1].rotation.x=-k*1.9;U.arms[1].userData.el.rotation.x=-k*.6;U.jaw.rotation.x=k*.5;if(G.t<=0){if(dist<10&&!unseen())kill('gasha');G.state='roam';U.arms[1].rotation.x=0}}
  else{
   const d=Math.hypot(tx-G.x,tz-G.z);if(d>2){const s=Math.min(d,spd*dt);G.x+=(tx-G.x)/d*s;G.z+=(tz-G.z)/d*s;G.yaw+=angDiff(G.yaw,Math.atan2(tx-G.x,tz-G.z))*Math.min(1,dt*2);G.ph+=spd*dt*.42;
    const st=Math.sign(Math.sin(G.ph));if(st!==G.stepS){G.stepS=st;const v=clamp(1-dist/60,0,1);if(v>0){shake=Math.max(shake,v*.9);SFX.thud(v)}}}
@@ -681,6 +765,7 @@ function updPlayer(dt){
  collide(P,.45);
  if(P.hidden){if(P.hm==='water'&&!(P.inWater||P.inPaddy))unhide();else if(P.hm==='cover'&&!P.cover)unhide();else if(P.hm==='statue'){P.statue-=dt;if(P.statue<=0){P.statue=0;unhide();hint('Your stone form crumbles!',1)}}}
  if(!(P.hidden&&P.hm==='statue'))P.statue=Math.min(6,P.statue+dt*.7);
+ if(P.illusion>0){P.illusion-=dt;if(P.illusion<=0){P.illusion=0;if(!P.hidden)setSkin(P.g,null);hint('The fox illusion fades',1)}}
  let y=groundY(P.x,P.z);
  if(P.inWater){y=P.type==='kappa'?(P.hidden?WATER-1.75:Math.max(y,WATER-1.1)):Math.max(y,-1.55)}
  if(P.hidden&&P.hm==='water'&&P.inPaddy&&!P.inWater)y=.02-1.75;
@@ -701,65 +786,85 @@ function updPlayer(dt){
  else if(P.cover||(P.type==='kappa'&&(P.inWater||P.inPaddy)))hint('Press H to hide here');else hint(senseTxt)}
 
 /* ---------- allies & night parade ---------- */
-function updPartyUI(){$('#party').innerHTML=Object.keys(ALLY).map(k=>`<span class="${A[k].found?'on':''}" style="--a:${ALLY[k].col}" title="${ALLY[k].name}">${ALLY[k].kj}</span>`).join('')}
+const BANISH=4;
+function updPartyUI(){$('#party').innerHTML=Object.keys(ALLY).filter(k=>!A[k].off).map(k=>`<span class="${A[k].found?'on':''}${ALLY[k].kj.length>2?' l':''}" style="--a:${ALLY[k].col}" title="${ALLY[k].name}">${ALLY[k].kj}</span>`).join('')}
 function resetAllies(){party.length=0;pcd=0;mtnShown=tipShown=false;senseTxt='';
- for(const k in A){const a=A[k];Object.assign(a,{found:false,s:pick(SPOTS[k]),join:0,act:0,snd:0});a.g.visible=false;a.g.scale.set(1,1,1)}
+ for(const k in A){const a=A[k],s=pick(SPOTS[k]),dis=k==='tanuki'||k==='tsukumogami';Object.assign(a,{found:false,off:!!a.d.start&&k===choice,s,join:0,act:0,snd:0});
+  a.g.scale.set(1,1,1);a.g.rotation.set(0,0,0);a.g.visible=dis&&!a.off;
+  if(dis){for(const o of SPOTS[k])o.decoy.visible=o!==s||a.off;a.g.position.set(s.x,s.y,s.z);a.g.rotation.y=s.yaw;if(k==='tanuki')statue(a.g,true);else kasaPose(a.g,true)}
+  const c=CLUE[k];if(c.isGroup){c.position.set(s.x,k==='kappa'?0:s.y+(k==='neko'?6.1:0),s.z);c.rotation.y=0}}
  const o=A.oni.s;CLUE.oni.position.set(o.cx,o.y,o.cz);CLUE.oni.rotation.y=o.yaw;updPartyUI()}
-function recruit(k){const a=A[k],s=a.s,dx=P.x-s.x,dz=P.z-s.z,d=Math.hypot(dx,dz)||1,o=k==='oni'?0:1.8;
- a.found=true;party.push(k);a.x=s.x+dx/d*o;a.z=s.z+dz/d*o;a.yaw=a.ty=Math.atan2(dx,dz);a.join=1.2;a.act=0;a.g.visible=true;
+function recruit(k){const a=A[k],s=a.s,dx=P.x-s.x,dz=P.z-s.z,d=Math.hypot(dx,dz)||1,o={oni:0,tanuki:0,tsukumogami:0,kappa:0,neko:3.8,kodama:2.4}[k]??1.8;
+ a.found=true;party.push(k);a.x=s.x+dx/d*o;a.z=s.z+dz/d*o;a.yaw=a.ty=Math.atan2(dx,dz);a.join=1.2;a.act=0;a.g.visible=true;a.g.rotation.set(0,a.yaw,0);
+ if(k==='tanuki')statue(a.g,false);if(k==='tsukumogami')kasaPose(a.g,false);
  const y=groundY(a.x,a.z),c=new THREE.Color(a.d.col).getHex();burst(a.x,y+1.5,a.z,70,c,5,5,.5,1.2,4);ring(a.x,y+.2,a.z,5,c,.8);
  audio();SFX[k]();banner(a.d.kj+' · '+a.d.name+' joins you',a.d.join);updPartyUI();
  if(party.length===2)setTimeout(()=>{if(mode==='play')banner('百鬼夜行','Your night parade has formed. Press F for a party scare!')},3000);
- if(party.length===3)setTimeout(()=>{if(mode==='play')banner('百鬼夜行','The full parade! Its scare can even drive off the Gashadokuro.')},3000)}
+ if(party.length===BANISH)setTimeout(()=>{if(mode==='play')banner('百鬼夜行',`A parade of ${BANISH+1}! Its scare can now drive off the Gashadokuro.`)},3000)}
 function updAllies(dt){senseTxt='';
- for(const k in A){const a=A[k];if(a.found||P.dead)continue;const d=Math.hypot(P.x-a.s.x,P.z-a.s.z);
+ for(const k in A){const a=A[k];if(a.found||a.off||P.dead)continue;const d=Math.hypot(P.x-a.s.x,P.z-a.s.z);
   if(d<4.6){recruit(k);continue}
   if(d<24){senseTxt=a.d.sense;a.snd-=dt;if(a.snd<=0){a.snd=3.2;SFX.sense(k,1-d/24)}}}
  let lx=P.x,lz=P.z;
  for(const k of party){const a=A[k],U=a.g.userData;let mv=0,yo=0;
-  if(a.join>0){a.join=Math.max(0,a.join-dt);const j=a.join/1.2;yo=k==='tengu'?j*j*10:k==='yuki'?-j*2.4:0;a.g.scale.setScalar(k==='oni'?1-j*.4:1);a.yaw+=angDiff(a.yaw,Math.atan2(P.x-a.x,P.z-a.z))*Math.min(1,dt*4)}
+  if(a.join>0){a.join=Math.max(0,a.join-dt);const j=a.join/1.2;yo=k==='tengu'?j*j*10:k==='neko'?j*j*5:k==='yuki'?-j*2.4:k==='kappa'?-j*1.6:k==='oni'?0:Math.sin(j*Math.PI)*.8;a.g.scale.setScalar(k==='oni'?1-j*.4:1);a.yaw+=angDiff(a.yaw,Math.atan2(P.x-a.x,P.z-a.z))*Math.min(1,dt*4)}
   else if(!P.dead){const dx=a.x-lx,dz=a.z-lz,d=Math.hypot(dx,dz);
    if(d>16){a.x=lx-Math.sin(P.yaw)*2;a.z=lz-Math.cos(P.yaw)*2}
    else if(d>2.4){mv=Math.min((d-2.2)*4,P.def.speed*1.7);stepTo(a,lx+dx/d*2.2,lz+dz/d*2.2,mv,dt)}
    collide(a,.4);a.yaw+=angDiff(a.yaw,mv>.1?a.ty:P.yaw)*Math.min(1,dt*(mv>.1?10:2))}
   let y=groundY(a.x,a.z);if(inWater(a.x,a.z))y=k==='yuki'?WATER:Math.max(y,-1.4);if(k==='yuki')y+=.3+Math.sin(T*2+1)*.1;
   a.ph+=mv*dt*(k==='oni'?2:2.8);const sw=mv>.1?Math.sin(a.ph)*.7:0;
-  U.legs.forEach((l,i)=>l.rotation.x=i?-sw:sw);
+  if(U.hop)yo+=mv>.1?Math.abs(Math.sin(a.ph))*.35:0;else U.legs.forEach((l,i)=>l.rotation.x=i%3?-sw:sw);
   if(a.act>0){a.act=Math.max(0,a.act-dt);const q=1-a.act/1.1,b=Math.sin(q*Math.PI);
    if(k==='tengu'){yo+=b*3;U.arms[1].rotation.x=-2.4*b}
    else if(k==='yuki')U.arms.forEach(r=>r.rotation.x=-1.6*b);
-   else U.arms[1].rotation.x=q<.45?-3*q/.45:lerp(-3,-.2,Math.min(1,(q-.45)/.15))}
+   else if(k==='oni')U.arms[1].rotation.x=q<.45?-3*q/.45:lerp(-3,-.2,Math.min(1,(q-.45)/.15));
+   else{yo+=b*1.2;U.arms.forEach(r=>r.rotation.x=-2.2*b);if(k==='tanuki')a.g.scale.setScalar(1+b*1.2)}}
   else U.arms.forEach((r,i)=>r.rotation.x=(i?sw:-sw)*.5);
+  if(U.tails)U.tails.forEach((ch,ti)=>ch.forEach((n,i)=>{n.rotation.x=(i?-.2:-.9)+Math.sin(T*3+i*.6+ti)*.08;n.rotation.z=Math.sin(T*2.2+i*.5+ti*2)*.12*(ti?1:-1)}));
+  if(U.tail)U.tail.rotation.y=Math.sin(T*4)*.3;
+  if(U.ktails)U.ktails.forEach((t,i)=>t.rotation.y=(i-1)*.55+Math.sin(T*2.5+i)*.15);
+  if(U.head)U.head.rotation.z=Math.sin(T*7)*.18;
   if(U.wings){const f=a.act>0||a.join>0?Math.sin(T*22)*.55:Math.sin(T*2.5)*.06+(mv>.1?.1:0);U.wings.forEach((w,i)=>w.rotation.z=(i?1:-1)*f)}
   const vis=!P.hidden;if(a.g.visible!==vis){a.g.visible=vis;burst(a.x,y+1,a.z,14,0x9aa6c8,1.5,1.5,.4,.5,0)}
   a.g.position.set(a.x,y+yo,a.z);a.g.rotation.y=a.yaw;lx=a.x;lz=a.z}}
 function freeze(p,dur,after){p.state='frozen';p.t=dur;p.after=after;p.detect=0;p.path=[]}
 function partyScare(){if(mode!=='play'||paused||!P||P.dead)return;audio();
- if(party.length<2){hint(party.length?'Find one more mountain yokai to form a night parade':'Yokai hide in the northern mountains. Find two to form a party',1);return}
- if(pcd>0)return;if(P.hidden)unhide();pcd=PCD;
- const has=k=>party.includes(k),ushi=time>=180&&time<210,cx=P.x,cz=P.z,y=groundY(cx,cz),r=13+(has('tengu')?6:0);
+ if(party.length<2){hint(party.length?'Find one more hidden yokai to form a night parade':'Yokai hide in the river, town, forest and mountains. Find two to form a party',1);return}
+ if(pcd>0)return;if(P.hidden)unhide();
+ const has=k=>party.includes(k),ushi=time>=180&&time<210,cx=P.x,cz=P.z,y=groundY(cx,cz),P0=P;
+ const r=13+(has('tengu')?6:0)+(has('kappa')?(Math.abs(cx-riverX(cz))<14?8:4):0),mult=(1+Math.min(party.length,4)*.25)*(has('tanuki')?1.5:1)*(ushi?2:1);
+ pcd=PCD-(has('neko')?5:0);
  for(const k of party)A[k].act=1.1;
  ring(cx,y+.3,cz,r,0xffffff,1);pop('百鬼夜行!',cx,y+4,cz,'big');SFX.parade();shake=Math.max(shake,.5);
  if(has('tengu'))fxTengu(r,cx,y,cz);if(has('yuki'))fxYuki(r,cx,y,cz);if(has('oni'))fxOni(r,cx,y,cz);
+ if(has('kappa')){burst(cx,y+1,cz,90,0x9fd8ff,r*1.1,9,.45,1.3,14);ring(cx,y+.2,cz,r*.9,0x7fd6ff,.8)}
+ if(has('tanuki')){ring(cx,y+.4,cz,r*.8,0xffb04a,.7);burst(cx,y+3,cz,30,0xffffff,4,3,1.6,1,1);pop('ドロン!',cx,y+5.5,cz,'big')}
+ if(has('neko'))fxNeko(r,TAU);
+ if(has('tsukumogami'))burst(cx,y+1.5,cz,60,0xe8784a,r*.8,7,.5,1.4,10);
+ if(has('kitsune')){burst(cx,y+1.5,cz,36,0xffa040,r*.7,2,1.3,1.6,0);P.illusion=5;setSkin(P.g,SHADE);for(const p of people)if(p.state==='chase'||p.state==='strike'){p.state='search';p.t=4}}
  let hits=0;
- for(const p of people){const dx=p.x-cx,dz=p.z-cz,dd=Math.hypot(dx,dz);if(dd>r||p.state==='flee')continue;
-  const py=groundY(p.x,p.z)+2.6;
-  if(has('tengu')){const f=(1-dd/r)*14+4;p.kx=dx/(dd||1)*f;p.kz=dz/(dd||1)*f}
+ const hit=(p,m)=>{const dx=p.x-cx,dz=p.z-cz,py=groundY(p.x,p.z)+2.6;
   const behind=Math.abs(angDiff(p.yaw,Math.atan2(-dx,-dz)))>Math.PI*.55&&p.state!=='chase'&&p.state!=='strike';
   p.from={x:cx,z:cz};
-  if(p.armed&&!behind&&!has('oni')){freeze(p,4,'search');pop('Frozen!',p.x,py,p.z,'bad');continue}
-  hits++;combo=time-lastScare<5?combo+1:1;lastScare=time;bestChain=Math.max(bestChain,combo);
-  const pts=Math.round((p.armed?300:100)*(behind?1.5:1)*(1+party.length*.5)*combo*(ushi?2:1));score+=pts;scares++;
+  if(p.armed&&!behind&&!has('oni')){if(has('yuki')){freeze(p,4,'search');pop('Frozen!',p.x,py,p.z,'bad')}else{if(p.state!=='chase'&&!has('kitsune')){p.state='chase';p.detect=1;p.lost=0}pop('Unafraid!',p.x,py,p.z,'bad')}return}
+  hits++;combo=time-lastScare<5?combo+1:has('tsukumogami')?3:1;lastScare=time;bestChain=Math.max(bestChain,combo);
+  const pts=Math.round((p.armed?300:100)*(behind?1.5:1)*mult*combo*m);score+=pts;scares++;
   if(has('yuki'))freeze(p,2.5,'flee');else{p.state='flee';p.t=R(5,7);p.path=[]}
-  p.wary=18;p.detect=0;setTimeout(SFX.scream,hits*90);pop('+'+pts,p.x,py,p.z,'big')}
- if(party.length===3&&(G.state==='roam'||G.state==='grab')&&Math.hypot(G.x-cx,G.z-cz)<35){G.state='sink';G.t=3;G.hunt=false;G.meter=0;const b=1000*(ushi?2:1);score+=b;banner('がしゃどくろ',`The night parade drives the Gashadokuro underground! +${b}`);pop('+'+b,G.x,groundY(G.x,G.z)+20,G.z,'big')}
+  p.wary=18;p.detect=0;setTimeout(SFX.scream,hits*90);pop('+'+pts,p.x,py,p.z,'big')};
+ for(const p of people){const dx=p.x-cx,dz=p.z-cz,dd=Math.hypot(dx,dz);if(dd>r||p.state==='flee')continue;
+  if(has('tengu')){const f=(1-dd/r)*14+4;p.kx=dx/(dd||1)*f;p.kz=dz/(dd||1)*f}
+  hit(p,1)}
+ if(has('kodama'))setTimeout(()=>{if(mode!=='play'||P!==P0)return;const r2=r*1.6;ring(cx,y+.3,cz,r2,0xd8ffd0,1.1);ring(cx,y+.3,cz,r2*.8,0xd8ffd0,.9);SFX.kodama();
+  for(const p of people)if(Math.hypot(p.x-cx,p.z-cz)<=r2&&p.state!=='flee'&&p.state!=='frozen'&&p.wary<=0)hit(p,.5)},1200);
+ if(party.length>=BANISH&&(G.state==='roam'||G.state==='grab')&&Math.hypot(G.x-cx,G.z-cz)<35){G.state='sink';G.t=3;G.hunt=false;G.meter=0;const b=1000*(ushi?2:1);score+=b;banner('がしゃどくろ',`The night parade drives the Gashadokuro underground! +${b}`);pop('+'+b,G.x,groundY(G.x,G.z)+20,G.z,'big')}
  alertGuards(cx,cz,r+8)}
 
 /* ---------- game flow ---------- */
 function startGame(k){audio();choice=k;const d=YK[k];document.documentElement.style.setProperty('--c',d.col);
  people.forEach(p=>scene.remove(p.g));people=[];fxs.forEach(f=>scene.remove(f.obj));fxs.length=0;
  for(const key in menuM)menuM[key].visible=key===k;placeMenu();for(const key in menuM)menuM[key].visible=key===k;
- P={type:k,def:d,g:menuM[k],x:SX,z:SZ+stageZ[k],y:groundY(SX,SZ),yaw:-Math.PI/2,hidden:false,hm:'',statue:6,dead:false,deadT:0,ph:0,scareT:0,cover:null,inWater:false,inPaddy:false};
+ P={type:k,def:d,g:menuM[k],x:SX,z:SZ+stageZ[k],y:groundY(SX,SZ),yaw:-Math.PI/2,hidden:false,hm:'',statue:6,illusion:0,dead:false,deadT:0,ph:0,scareT:0,cover:null,inWater:false,inPaddy:false};
  P.g.rotation.set(0,0,0);
  yaw=Math.PI/2;time=0;score=0;scares=0;combo=0;bestChain=0;lastScare=-99;cd=0;ushiShown=false;shake=0;
  Object.assign(G,{state:'away',t:40,hunt:false,meter:0});G.g.visible=false;resetAllies();
@@ -786,7 +891,7 @@ let maintT=0;
 function update(dt){
  if(!P.dead)time+=dt;cd=Math.max(0,cd-dt);pcd=Math.max(0,pcd-dt);maxDet=0;
  updPlayer(dt);updAllies(dt);for(const p of people)updPerson(p,dt);updGasha(dt);
- if(!tipShown&&time>14){tipShown=true;if(!party.length)banner('北の山','Tengu, Yuki-Onna and Oni hide in the northern mountains. Find them to form a party.')}
+ if(!tipShown&&time>14){tipShown=true;if(!party.length)banner('百鬼夜行','Yokai hide in the river, the town, the forest and the northern mountains. Find them to form a parade.')}
  if(!mtnShown&&P.z<-92){mtnShown=true;banner('山 · The mountains','Three yokai hide up here. Look for strange signs.')}
  if(time>=180&&!ushiShown){ushiShown=true;banner('丑三つ時','The witching hour. Every scare counts double.',true);SFX.bell()}
  maintT-=dt;if(maintT<=0){maintT=1.5;const un=people.filter(p=>!p.armed).length,ar=people.length-un,want=3+Math.floor(time/75);if(un<13)spawnPerson(pick(UNARMED));if(ar<want)spawnPerson(Math.random()<.6?'samurai':'hunter')}
@@ -803,7 +908,8 @@ const W2M=v=>(v+100)*1.5,Z2M=v=>(v+MZ)*1.5;
  g.fillStyle='#c79a52';houses.forEach(h=>g.fillRect(W2M(h.x)-5,Z2M(h.z)-5,10,10));
  g.fillStyle='#e5432f';g.fillRect(W2M(riverX(45)+44)-4,Z2M(45)-4,8,8);
  const dot=(s,c,r)=>{g.fillStyle=c;g.beginPath();g.arc(W2M(s.x),Z2M(s.z),r,0,TAU);g.fill()};
- SPOTS.tengu.forEach(s=>dot(s,'#3f7a48',5));SPOTS.yuki.forEach(s=>dot(s,'#bfe6ff',4));SPOTS.oni.forEach(s=>dot({x:s.cx,z:s.cz},'#07060a',5))}
+ SPOTS.tengu.forEach(s=>dot(s,'#3f7a48',5));SPOTS.yuki.forEach(s=>dot(s,'#bfe6ff',4));SPOTS.oni.forEach(s=>dot({x:s.cx,z:s.cz},'#07060a',5));
+ SPOTS.kitsune.forEach(s=>dot(s,'#c8372a',3.5));SPOTS.kodama.forEach(s=>dot(s,'#2f5a36',6))}
 function drawMap(){const oz=(clamp(P?P.z:0,-80,0)+80)*1.5,Zv=z=>Z2M(z)-oz;mx.drawImage(mapBg,0,-oz);
  for(const p of people){mx.fillStyle=p.state==='chase'||p.state==='strike'?'#ff3b2f':p.state==='frozen'?'#9fe0ff':p.armed?'#ff8a70':p.wary>0||p.state==='flee'?'#7f88a6':'#f3ead0';mx.beginPath();mx.arc(W2M(p.x),Zv(p.z),p.armed?5:4,0,TAU);mx.fill()}
  for(const k of party){mx.fillStyle=ALLY[k].col;mx.beginPath();mx.arc(W2M(A[k].x),Zv(A[k].z),3.5,0,TAU);mx.fill()}
@@ -839,7 +945,13 @@ function animWorld(dt){
  const p=river.geometry.attributes.position;for(let i=0;i<p.count;i++){const x=rBase[i*3],z=rBase[i*3+2];p.array[i*3+1]=Math.sin(x*.6+T*1.5)*.07+Math.cos(z*.45+T*1.1)*.06}p.needsUpdate=true;
  const fp=ffGeo.attributes.position;for(let i=0;i<ffN;i++){const f=ffBase[i];fp.array[i*3]=f.x+Math.sin(T*.5+f.p)*1.5;fp.array[i*3+1]=f.y+Math.sin(T*.9+f.p*2)*.5;fp.array[i*3+2]=f.z+Math.cos(T*.4+f.p)*1.5}fp.needsUpdate=true;
  wfTex.offset.y+=dt*1.6;
- for(const k in CLUE)CLUE[k].visible=mode==='play'&&!A[k].found;
+ for(const k in CLUE)CLUE[k].visible=mode==='play'&&!A[k].found&&!A[k].off;
+ if(CLUE.kappa.visible){const c=CLUE.kappa,s=A.kappa.s;c.children[0].position.y=WATER+.06+Math.sin(T*2)*.05;c.children[0].rotation.y=T*.3;const pa=c.children[1].geometry.attributes.position;for(let i=0;i<12;i++){const ph=(T*.6+i/12)%1,a=i*2.4;pa.array[i*3]=Math.sin(a)*(.3+i%4*.2);pa.array[i*3+1]=WATER-.4+ph*.55;pa.array[i*3+2]=Math.cos(a)*(.3+i%4*.2)+.8}pa.needsUpdate=true}
+ if(CLUE.tanuki.visible){const g=CLUE.tanuki.children[0],s=.6+Math.max(0,Math.sin(T*1.7))*.5;g.position.set(0,2.35+Math.sin(T*2)*.08,0);g.scale.set(s,s,s)}
+ if(CLUE.neko.visible)CLUE.neko.children.forEach((f,i)=>{const s=.9+Math.sin(T*9+i*2)*.2;f.position.y=Math.sin(T*1.5+i*1.3)*.25;f.scale.set(s,s*1.3,s)});
+ if(CLUE.kitsune.visible)CLUE.kitsune.children.forEach((f,i)=>{const a=T*.8+i/4*TAU;f.position.set(Math.sin(a)*2.4,1.3+Math.sin(T*2+i)*.4,Math.cos(a)*2.4)});
+ if(CLUE.kodama.visible)CLUE.kodama.children.forEach((e,i)=>{const s=Math.sin(T*1.3+i*1.7)>.4?.5:.01;e.scale.set(s,s,s)});
+ {const a=A.tsukumogami;if(mode==='play'&&!a.found&&!a.off)a.g.rotation.z=T%4.5<.6?Math.sin(T*35)*.1:0}
  if(CLUE.tengu.visible){const s=A.tengu.s,pa=CLUE.tengu.geometry.attributes.position;for(let i=0;i<CLN;i++){const ph=(T*.09+i/CLN)%1,a=T*.7+i*2.4,r=1.2+ph*3;pa.array[i*3]=s.x+Math.sin(a)*r;pa.array[i*3+1]=s.y+13-ph*12;pa.array[i*3+2]=s.z+Math.cos(a)*r}pa.needsUpdate=true}
  if(CLUE.yuki.visible){const s=A.yuki.s,pa=CLUE.yuki.geometry.attributes.position;for(let i=0;i<CLN;i++){const a=T*(1.2+(i%3)*.3)+i*1.7,r=.9+(i%6)*.4+Math.sin(T+i)*.2;pa.array[i*3]=s.x+Math.sin(a)*r;pa.array[i*3+1]=s.y+.2+((i*.37+T*.25)%1)*2.6;pa.array[i*3+2]=s.z+Math.cos(a)*r}pa.needsUpdate=true}
  if(CLUE.oni.visible){const sc=T%3.7<.14?.01:.7+Math.sin(T*3)*.08;CLUE.oni.children.forEach(e=>e.scale.set(sc,sc,sc))}
@@ -895,7 +1007,7 @@ function loop(now){requestAnimationFrame(loop);const dt=Math.min(.05,(now-last)/
  renderer.render(scene,camera)}
 placeMenu();$('#load').remove();$('#menu').hidden=false;document.querySelector('.card').classList.add('on');
 requestAnimationFrame(loop);
-window.__game={get mode(){return mode},startGame,scare,toggleHide,get P(){return P},get people(){return people},G,A,party,partyScare,setTime:v=>time=v,step:dt=>{update(dt);animWorld(dt);updCamera(dt);updHud(dt);renderer.render(scene,camera)}};
+window.__game={get mode(){return mode},startGame,scare,toggleHide,get P(){return P},get people(){return people},G,A,party,partyScare,setYaw:v=>yaw=v,setTime:v=>time=v,step:dt=>{update(dt);animWorld(dt);updCamera(dt);updHud(dt);renderer.render(scene,camera)}};
 }
 </script>
 </body></html>
