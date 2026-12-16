@@ -621,7 +621,11 @@ const SFX={
   kitsune:()=>{tone(1100,.12,'sawtooth',q*.3,1600);tone(1100,.12,'sawtooth',q*.3,1600,.2)},
   kodama:()=>{for(let i=0;i<5;i++)noise(.04,q,1800,'bandpass',i*.09)}})[k]()},
  parade(){tone(110,2.2,'sine',.35);tone(165,2,'triangle',.08);for(const k of party)SFX[k]()}};
-setInterval(()=>{if(!AC||muted||document.hidden||paused)return;const f=R(3800,4700);for(let i=0;i<3;i++)tone(f,.035,'sine',.018,0,i*.07)},650);
+const music=new Audio('parade.mp3');music.loop=true;music.volume=0;
+function updMusic(dt){const on=mode==='play'&&party.length>=2&&!paused&&!muted&&!document.hidden;
+ if(on){if(music.paused)music.play().catch(()=>{});music.volume=Math.min(.6,music.volume+dt*.4)}
+ else if(!music.paused){music.volume=Math.max(0,music.volume-dt*1.5);if(music.volume<=0||mode!=='play'||muted)music.pause()}}
+setInterval(()=>{if(!AC||muted||document.hidden||paused||!music.paused)return;const f=R(3800,4700);for(let i=0;i<3;i++)tone(f,.035,'sine',.018,0,i*.07)},650);
 
 /* ---------- state ---------- */
 let mode='menu',paused=false,P=null,people=[],choice='kappa',time=0,score=0,scares=0,combo=0,bestChain=0,lastScare=-99,cd=0,ushiShown=false,yaw=Math.PI/2,camDist=13,camEff=13,shake=0,T=0,maxDet=0,pcd=0,mtnShown=false,tipShown=false,senseTxt='';
@@ -788,7 +792,7 @@ function updPlayer(dt){
 /* ---------- allies & night parade ---------- */
 const BANISH=4;
 function updPartyUI(){$('#party').innerHTML=Object.keys(ALLY).filter(k=>!A[k].off).map(k=>`<span class="${A[k].found?'on':''}${ALLY[k].kj.length>2?' l':''}" style="--a:${ALLY[k].col}" title="${ALLY[k].name}">${ALLY[k].kj}</span>`).join('')}
-function resetAllies(){party.length=0;pcd=0;mtnShown=tipShown=false;senseTxt='';
+function resetAllies(){party.length=0;pcd=0;music.pause();music.currentTime=0;music.volume=0;mtnShown=tipShown=false;senseTxt='';
  for(const k in A){const a=A[k],s=pick(SPOTS[k]),dis=k==='tanuki'||k==='tsukumogami';Object.assign(a,{found:false,off:!!a.d.start&&k===choice,s,join:0,act:0,snd:0});
   a.g.scale.set(1,1,1);a.g.rotation.set(0,0,0);a.g.visible=dis&&!a.off;
   if(dis){for(const o of SPOTS[k])o.decoy.visible=o!==s||a.off;a.g.position.set(s.x,s.y,s.z);a.g.rotation.y=s.yaw;if(k==='tanuki')statue(a.g,true);else kasaPose(a.g,true)}
@@ -1004,10 +1008,11 @@ let last=performance.now();
 function loop(now){requestAnimationFrame(loop);const dt=Math.min(.05,(now-last)/1000);last=now;
  if(mode==='play'&&!paused){T+=dt;update(dt);fxs.length;updHud(dt)}else if(mode!=='play')T+=dt;
  if(!paused){animWorld(mode==='play'?dt:dt);updCamera(dt)}
- renderer.render(scene,camera)}
+ updMusic(dt);renderer.render(scene,camera)}
+document.addEventListener('visibilitychange',()=>{if(document.hidden)music.pause()});
 placeMenu();$('#load').remove();$('#menu').hidden=false;document.querySelector('.card').classList.add('on');
 requestAnimationFrame(loop);
-window.__game={get mode(){return mode},startGame,scare,toggleHide,get P(){return P},get people(){return people},G,A,party,partyScare,setYaw:v=>yaw=v,setTime:v=>time=v,step:dt=>{update(dt);animWorld(dt);updCamera(dt);updHud(dt);renderer.render(scene,camera)}};
+window.__game={get mode(){return mode},startGame,scare,toggleHide,get P(){return P},get people(){return people},G,A,party,partyScare,setYaw:v=>yaw=v,music,setTime:v=>time=v,step:dt=>{update(dt);animWorld(dt);updCamera(dt);updHud(dt);renderer.render(scene,camera)}};
 }
 </script>
 </body></html>
