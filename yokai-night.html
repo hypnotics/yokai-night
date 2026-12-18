@@ -133,6 +133,7 @@ h1{font-size:clamp(38px,6vw,60px);color:var(--moon)}
 </style>
 <div id="end" class="ov" hidden><div class="box"><p class="kj2" id="eK"></p><h2 id="eT"></h2><p id="eD"></p>
   <div class="res"><div><b id="eS">0</b><span>Score</span></div><div><b id="eN">0</b><span>Scares</span></div><div><b id="eC">0</b><span>Best chain</span></div></div>
+  <p id="eF" hidden style="white-space:pre-line;margin:0 0 8px;font-size:13px;color:#ffc860"></p>
   <p id="eB" style="margin:0 0 16px;font-size:14px"></p>
   <div class="btns"><button class="pri" id="eAgain">Haunt again</button><button id="eMenu">Choose another yokai</button></div></div></div>
 <div id="pause" class="ov" hidden><div class="box"><p class="kj2">休</p><h2>Paused</h2><p>The villagers hold their breath.</p><div class="btns" style="margin-top:18px"><button class="pri" id="pRes">Resume</button><button id="pMenu">Quit to yokai select</button></div></div></div>
@@ -581,8 +582,41 @@ const ALLY={
  tengu:{name:'Tengu',kj:'天狗',col:'#ff8a5c',make:makeTengu,sense:'Feathers drift on a sudden wind… a Tengu is near',join:'It drops from an ancient cedar to join your parade.'},
  yuki:{name:'Yuki-Onna',kj:'雪女',col:'#bfe6ff',make:makeYuki,sense:'The air turns bitterly cold… a Yuki-Onna is near',join:'She rises from the snow and drifts after you.'},
  oni:{name:'Oni',kj:'鬼',col:'#ff5a4a',make:makeOni,sense:'Heavy snoring echoes from the rocks… an Oni is near',join:'It shoulders its iron club and stomps after you.'}};
-const A={},party=[],PCD=14,CLN=28;
+const A={},party=[],PCD=14,CLN=28;let pcdMax=PCD;
 for(const k in ALLY){A[k]={k,d:ALLY[k],g:ALLY[k].make(),found:false,s:SPOTS[k][0],x:0,z:0,yaw:0,ty:0,ph:0,join:0,act:0,snd:0};A[k].g.visible=false;scene.add(A[k].g)}
+/* ---------- full-parade regalia: coloured chōchin lanterns and instruments, hidden until every yokai has joined ---------- */
+const GROW=1.25;let GR=1,fullOn=false;
+function chochin(col,s=1){const g=new THREE.Group(),Dk=M('#1a1418'),c=new THREE.Color(col);
+ mesh(new THREE.CylinderGeometry(.012,.012,.14*s,4),Dk,0,-.07*s,0,g);
+ mesh(new THREE.CylinderGeometry(.09*s,.09*s,.04*s,8),Dk,0,-.15*s,0,g);
+ const b=mesh(new THREE.SphereGeometry(.16*s,8,6),BM(c),0,-.33*s,0,g);b.scale.y=1.35;b.castShadow=false;
+ for(let i=0;i<3;i++)mesh(new THREE.TorusGeometry(.162*s*Math.sin((i+1)/4*Math.PI),.008*s,3,10),BM(c.clone().multiplyScalar(.55)),0,-.33*s+(i-1)*.1*s,0,g).rotation.x=Math.PI/2;
+ mesh(new THREE.CylinderGeometry(.09*s,.09*s,.04*s,8),Dk,0,-.52*s,0,g);
+ const gl=glow(c.getHex(),2.4*s,.75);gl.position.y=-.33*s;g.add(gl);lights.push(gl);return g}
+const FEST={
+ kappa:{lantern:['#6fffc0',0,.56,1]},
+ tanuki:{lantern:['#ff4a3a',0,.46,1.25]},
+ yuki:{lantern:['#9fd8ff',0,.64,1]},
+ tsukumogami:{lantern:['#c77dff',0,.5,.85]},
+ kodama:{lantern:['#d8ff7a',0,.32,.6]},
+ kitsune:{build(g,U){const p=new THREE.Group();p.position.set(0,1.05,1.05);g.add(p);mesh(new THREE.CylinderGeometry(.015,.015,.5,4),M('#5a4028'),0,0,.15,p).rotation.x=Math.PI/2;const l=chochin('#ffa040',.8);l.position.z=.4;p.add(l);U.sway.push(l);return p}},
+ tengu:{hold:[[0,-2.3]],build(g,U){const c=new THREE.Group();c.position.set(0,-.62,0);U.arms[0].add(c);const sh=mesh(new THREE.ConeGeometry(.12,.42,7),M('#f0e2c8'),0,.1,0,c);sh.rotation.x=.4;mesh(new THREE.TorusGeometry(.09,.03,4,8),M('#c4352a'),0,-.1,.02,c).rotation.x=Math.PI/2;return c}},
+ oni:{build(g){const t=new THREE.Group();t.position.set(0,1.45,.78);t.rotation.x=Math.PI/2;g.add(t);
+  mesh(new THREE.CylinderGeometry(.46,.46,.5,12),M('#7a2a1e'),0,0,0,t);for(const s of[-1,1]){mesh(new THREE.CylinderGeometry(.48,.48,.04,12),M('#efe4c4'),0,s*.26,0,t);mesh(new THREE.TorusGeometry(.48,.03,4,12),M('#16131a'),0,s*.22,0,t).rotation.x=Math.PI/2}
+  const tm=mesh(new THREE.CircleGeometry(.2,10),BM(0x16131a),0,.285,0,t);tm.rotation.x=-Math.PI/2;return t}},
+ neko:{build(g){const s=new THREE.Group();s.position.set(0,1.05,-.15);s.rotation.set(-.4,0,.5);g.add(s);
+  mesh(new THREE.BoxGeometry(.32,.32,.07),M('#e8dcc0'),0,0,0,s);mesh(new THREE.BoxGeometry(.36,.36,.05),M('#3a2414'),0,0,-.03,s);
+  mesh(new THREE.BoxGeometry(.05,.9,.05),M('#2a1a10'),0,.6,0,s);mesh(new THREE.BoxGeometry(.08,.16,.06),M('#2a1a10'),0,1.1,-.02,s).rotation.x=-.3;
+  for(const x of[-.02,0,.02])mesh(new THREE.BoxGeometry(.006,.9,.006),BM(0xe8e0c8),x,.55,.04,s).castShadow=false;return s}}};
+function festive(k,g){const U=g.userData,F=FEST[k];U.props=[];U.sway=[];U.hold=F?.hold||[];if(!F)return;
+ if(F.lantern){const[col,ai,len,s]=F.lantern,l=chochin(col,s);l.position.y=-len;U.arms[ai].add(l);U.props.push(l);U.sway.push(l);U.hold=[[ai,-.55]]}
+ if(F.build)U.props.push(F.build(g,U));U.props.forEach(p=>p.visible=false)}
+for(const k in A)festive(k,A[k].g);for(const k in menuM)festive(k,menuM[k]);
+/* arm poses and lantern sway while the full parade marches; props stay hidden while the player hides */
+function wearRegalia(g,on,ph=0){const U=g.userData;if(!U.props)return;for(const p of U.props)p.visible=on;if(!on)return;
+ for(const[i,x]of U.hold)U.arms[i].rotation.x=x;
+ U.sway.forEach((l,i)=>{l.rotation.z=Math.sin(T*3+ph+i)*.25;l.rotation.x=Math.sin(T*2.3+ph+i)*.15})}
+function fullParade(){return party.length>0&&party.length===Object.keys(A).filter(k=>!A[k].off).length}
 function cluePts(color,size,add){const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.BufferAttribute(new Float32Array(CLN*3),3));const p=new THREE.Points(geo,new THREE.PointsMaterial({color,size,map:GLOW,transparent:true,depthWrite:false,blending:add?THREE.AdditiveBlending:THREE.NormalBlending}));p.frustumCulled=false;p.visible=false;scene.add(p);return p}
 const CLUE={tengu:cluePts(0xd8d0ea,.55,false),yuki:cluePts(0xd4f2ff,.4,true)};
 for(const k of['oni','kappa','tanuki','neko','tsukumogami','kitsune','kodama']){CLUE[k]=new THREE.Group();CLUE[k].visible=false;scene.add(CLUE[k])}
@@ -640,6 +674,7 @@ const SFX={
   tsukumogami:()=>{tone(90,.4,'sawtooth',q*.4,70);tone(900,.15,'square',q*.15,1300,.45)},
   kitsune:()=>{tone(1100,.12,'sawtooth',q*.3,1600);tone(1100,.12,'sawtooth',q*.3,1600,.2)},
   kodama:()=>{for(let i=0;i<5;i++)noise(.04,q,1800,'bandpass',i*.09)}})[k]()},
+ festival(){[0,.35,.7,.95,1.2].forEach((d,i)=>{tone(i%2?70:58,.5,'sine',.6,32,d);noise(.25,.25,200,'lowpass',d)});[784,880,1046,1175,1046,880,1318].forEach((f,i)=>tone(f,.32,'triangle',.07,0,1.4+i*.16));tone(196,2.4,'sine',.1,0,1.4)},
  parade(){tone(110,2.2,'sine',.35);tone(165,2,'triangle',.08);for(const k of party)SFX[k]()}};
 const music=new Audio('parade.mp3');music.loop=true;music.volume=0;
 const skel=new Audio('skeleton.mp3');skel.loop=true;skel.volume=0;
@@ -656,6 +691,9 @@ setInterval(()=>{if(!AC||muted||document.hidden||paused||!music.paused||!skel.pa
 /* ---------- state ---------- */
 let mode='menu',paused=false,P=null,people=[],choice='kappa',time=0,score=0,scares=0,combo=0,bestChain=0,lastScare=-99,cd=0,ushiShown=false,yaw=Math.PI/2,camDist=13,camEff=13,shake=0,T=0,maxDet=0,pcd=0,mtnShown=false,tipShown=false,senseTxt='';
 let best=0;try{best=+localStorage.getItem('yokai-night-best')||0}catch(e){}
+/* full-parade records: how many nights it gathered, the earliest it gathered (seconds into the night), which starting yokai have done it */
+let FREC={n:0,fast:0,by:[]},fullAt=0,fullNew=false;try{FREC=Object.assign(FREC,JSON.parse(localStorage.getItem('yokai-night-full')||'{}'))}catch(e){}
+const clockAt=t=>{const m=23*60+Math.floor(t);return String(Math.floor(m/60)%24).padStart(2,'0')+':'+String(m%60).padStart(2,'0')};
 const fxs=[],keys={},focus=new THREE.Vector3(SX,0,SZ);
 const G={g:makeGasha(),state:'away',t:40,x:0,z:0,yaw:0,meter:0,hunt:false,lost:0,ph:0,rt:0,tx:0,tz:0,stepS:1};
 G.g.visible=false;scene.add(G.g);
@@ -708,12 +746,13 @@ function updPerson(p,dt){
  if(p.state==='walk'||p.state==='search'){
   const r=perceive(p,p.armed?15:9,p.armed?1.75:1.9)*(p.armed?1.5:.8)*(p.state==='search'?1.5:1);
   if(r>0&&p.wary<=0)p.detect+=r*dt;else p.detect=Math.max(0,p.detect-.3*dt);
-  if(p.detect>=1){p.detect=1;if(p.armed){p.state='chase';p.lost=0;SFX.alert();pop(p.kind==='samurai'?'曲者!':'Yokai!',p.x,2.8+groundY(p.x,p.z),p.z,'bad')}
+  if(p.detect>=1){p.detect=1;if(p.armed&&fullOn&&!P.hidden){p.state='flee';p.t=R(5,7);p.from={x:P.x,z:P.z};p.wary=16;p.detect=0;pop(p.kind==='samurai'?'百鬼夜行だ!':'Run!',p.x,2.8+groundY(p.x,p.z),p.z,'bad');SFX.scream()}
+   else if(p.armed){p.state='chase';p.lost=0;SFX.alert();pop(p.kind==='samurai'?'曲者!':'Yokai!',p.x,2.8+groundY(p.x,p.z),p.z,'bad')}
    else{p.state='flee';p.t=R(5,7);p.from={x:P.x,z:P.z};p.wary=16;p.detect=0;pop('Spotted!',p.x,2.6+groundY(p.x,p.z),p.z,'bad');SFX.scream();alertGuards(P.x,P.z,30)}}}
  switch(p.state){
   case 'walk':if(p.idle>0){p.idle-=dt;if(Math.random()<dt*.6)p.ty=p.yaw+R(-1.5,1.5)}else if(!p.path.length)newTarget(p);else{const w=p.path[0];mv=p.spd*wet;if(stepTo(p,w.x,w.z,mv,dt)<.8){p.path.shift();if(!p.path.length)p.idle=R(1,4)}}break;
   case 'flee':{p.t-=dt;const fx=p.x-p.from.x,fz=p.z-p.from.z,d=Math.hypot(fx,fz)||1;mv=5.4*wet;stepTo(p,p.x+fx/d*3,p.z+fz/d*3,mv,dt);if(p.t<=0){p.state='walk';p.path=[];p.idle=R(1,3)}break}
-  case 'chase':{if(unseen()){p.state='search';p.t=6;break}p.last={x:P.x,z:P.z};if(dist>24){p.lost+=dt;if(p.lost>3){p.state='search';p.t=5;break}}else p.lost=0;
+  case 'chase':{if(unseen()){p.state='search';p.t=6;break}if(fullOn&&!P.hidden){p.state='flee';p.t=R(5,7);p.from={x:P.x,z:P.z};p.wary=16;p.detect=0;break}p.last={x:P.x,z:P.z};if(dist>24){p.lost+=dt;if(p.lost>3){p.state='search';p.t=5;break}}else p.lost=0;
    mv=(p.kind==='samurai'?5.9:5.6)*wet;stepTo(p,P.x,P.z,mv,dt);if(dist<1.7){p.state='strike';p.t=.42;SFX.swish()}break}
   case 'strike':p.ty=Math.atan2(dx,dz);p.t-=dt;if(p.t<=0){if(dist<2.6&&!unseen())kill(p.kind);else p.state='chase'}break;
   case 'search':{p.t-=dt;if(p.last&&stepTo(p,p.last.x,p.last.z,3.2*wet,dt)>1)mv=3.2*wet;else if(Math.random()<dt)p.ty=p.yaw+R(-2,2);if(p.t<=0){p.state='walk';p.path=[];p.idle=1}break}
@@ -842,10 +881,12 @@ function updPlayer(dt){
   U.flames.forEach((f,i)=>{const s=.8+Math.sin(T*9+i*2)*.15;f.scale.set(s,s*1.3,s)})}
  else{U.legs[0].rotation.x=sw*.8;U.legs[1].rotation.x=-sw*.8;U.arms.forEach((a,i)=>a.rotation.x=(i?sw:-sw)*.6);hop=moving?Math.abs(Math.cos(P.ph))*(P.type==='tanuki'?.14:.08):0;if(U.tail)U.tail.rotation.y=Math.sin(T*4)*.3}
  if(P.scareT>0){P.scareT=Math.max(0,P.scareT-dt);const k=1-P.scareT/.9;
-  if(P.type==='tanuki'){const s=1+2.6*Math.sin(Math.min(1,k*1.3)*Math.PI);P.g.scale.set(s,s,s);U.arms.forEach(a=>a.rotation.x=-1.2+Math.sin(T*30)*.6)}
+  if(P.type==='tanuki'){const s=(1+2.6*Math.sin(Math.min(1,k*1.3)*Math.PI))*GR;P.g.scale.set(s,s,s);U.arms.forEach(a=>a.rotation.x=-1.2+Math.sin(T*30)*.6)}
   else if(P.type==='kappa'){hop+=Math.sin(k*Math.PI)*1.2;U.arms.forEach(a=>a.rotation.x=-2.6)}
   else{hop+=Math.sin(k*Math.PI)*.8;P.g.rotation.x=-Math.sin(k*Math.PI)*.4}}
  else{if(P.type!=='neko'||!P.hidden)P.g.rotation.x=0;if(P.type==='tanuki'&&!P.hidden)P.g.scale.set(1,1,1)}
+ if(P.hidden&&P.hm==='cover')P.g.scale.set(1.05*GR,.6*GR,1.05*GR);else if(!(P.type==='tanuki'&&P.scareT>0))P.g.scale.setScalar(GR);
+ wearRegalia(P.g,fullOn&&!P.hidden&&!(P.scareT>0));
  P.g.position.set(P.x,P.y+hop,P.z);P.g.rotation.y=P.yaw;
  // hints
  if(hintT>0)hintT-=dt;else if(P.hidden)hint(P.hm==='statue'?'A stone statue… for now':P.hm==='water'?'Submerged · you can swim while hidden':'Hidden in the shadows · moving reveals you');
@@ -862,7 +903,7 @@ function renderHeads(){const r=new THREE.WebGLRenderer({antialias:true,alpha:tru
   const d=sz/(2*Math.tan(15*Math.PI/180));cam.position.set(d*.22,y+sz*.08,box.max.z+d);cam.lookAt(0,y,box.max.z*.5);r.render(s,cam);HEADS[k]=r.domElement.toDataURL();s.remove(g)}
  r.dispose()}
 function updPartyUI(){if(!HEADS.oni)renderHeads();$('#party').innerHTML=Object.keys(ALLY).filter(k=>!A[k].off).map(k=>`<span class="${A[k].found?'on':''}" style="--a:${ALLY[k].col}" title="${ALLY[k].name}${A[k].found?' (in your parade)':''}"><img src="${HEADS[k]}" alt="${ALLY[k].name}"></span>`).join('')}
-function resetAllies(){party.length=0;pcd=0;music.pause();music.currentTime=0;music.volume=0;skel.pause();skel.currentTime=0;skel.volume=0;mtnShown=tipShown=false;senseTxt='';
+function resetAllies(){party.length=0;fullOn=false;fullNew=false;GR=1;for(const k in menuM)wearRegalia(menuM[k],false);pcd=0;music.pause();music.currentTime=0;music.volume=0;skel.pause();skel.currentTime=0;skel.volume=0;mtnShown=tipShown=false;senseTxt='';
  for(const k in A){const a=A[k],s=pick(SPOTS[k]),dis=k==='tanuki'||k==='tsukumogami';Object.assign(a,{found:false,off:!!a.d.start&&k===choice,s,join:0,act:0,snd:0});
   a.g.scale.set(1,1,1);a.g.rotation.set(0,0,0);a.g.visible=dis&&!a.off;
   if(dis){for(const o of SPOTS[k])o.decoy.visible=o!==s||a.off;a.g.position.set(s.x,s.y,s.z);a.g.rotation.y=s.yaw;if(k==='tanuki')statue(a.g,true);else kasaPose(a.g,true)}
@@ -874,7 +915,9 @@ function recruit(k){const a=A[k],s=a.s,dx=P.x-s.x,dz=P.z-s.z,d=Math.hypot(dx,dz)
  const y=groundY(a.x,a.z),c=new THREE.Color(a.d.col).getHex();burst(a.x,y+1.5,a.z,70,c,5,5,.5,1.2,4);ring(a.x,y+.2,a.z,5,c,.8);
  audio();SFX[k]();banner(a.d.kj+' · '+a.d.name+' joins you',a.d.join);showJoin(k);updPartyUI();
  if(party.length===2)setTimeout(()=>{if(mode==='play')banner('百鬼夜行','Your night parade has formed. Press F for a party scare!')},3000);
- if(party.length===BANISH)setTimeout(()=>{if(mode==='play')banner('百鬼夜行',`A parade of ${BANISH+1}! Its scare can now drive off the Gashadokuro.`)},3000)}
+ if(party.length===BANISH)setTimeout(()=>{if(mode==='play')banner('百鬼夜行',`A parade of ${BANISH+1}! Its scare can now drive off the Gashadokuro.`)},3000);
+ if(fullParade())setTimeout(()=>{if(mode!=='play'||fullOn)return;fullOn=true;fullAt=time;fullNew=!FREC.fast||time<FREC.fast;FREC.n++;if(fullNew)FREC.fast=time;if(!FREC.by.includes(choice))FREC.by.push(choice);try{localStorage.setItem('yokai-night-full',JSON.stringify(FREC))}catch(e){}
+  SFX.festival();ring(P.x,groundY(P.x,P.z)+.3,P.z,10,0xffc860,1.2);burst(P.x,groundY(P.x,P.z)+2,P.z,120,0xffb04a,8,7,.5,1.6,5);banner('百鬼夜行 · 全員集合','Every yokai of the night has gathered. Lanterns lit, drums ready, the full parade marches! Samurai flee, and the parade scare is bigger and faster.')},3400)}
 /* spinning portrait of a newly recruited ally, shown above the banner text */
 const JV={r:null,scene:null,cam:null,g:null,t:0};
 function showJoin(k){
@@ -893,11 +936,12 @@ function updAllies(dt){senseTxt='';
   if(d<4.6){recruit(k);continue}
   if(d<24){senseTxt=a.d.sense;a.snd-=dt;if(a.snd<=0){a.snd=3.2;SFX.sense(k,1-d/24)}}}
  let lx=P.x,lz=P.z;
- for(const k of party){const a=A[k],U=a.g.userData;let mv=0,yo=0;
-  if(a.join>0){a.join=Math.max(0,a.join-dt);const j=a.join/1.2;yo=k==='tengu'?j*j*10:k==='neko'?j*j*5:k==='yuki'?-j*2.4:k==='kappa'?-j*1.6:k==='oni'?0:Math.sin(j*Math.PI)*.8;a.g.scale.setScalar(k==='oni'?1-j*.4:1);a.yaw+=angDiff(a.yaw,Math.atan2(P.x-a.x,P.z-a.z))*Math.min(1,dt*4)}
+ GR+=((fullOn?GROW:1)-GR)*Math.min(1,dt*1.5);
+ for(const k of party){const a=A[k],U=a.g.userData;let mv=0,yo=0,sc=1;
+  if(a.join>0){a.join=Math.max(0,a.join-dt);const j=a.join/1.2;yo=k==='tengu'?j*j*10:k==='neko'?j*j*5:k==='yuki'?-j*2.4:k==='kappa'?-j*1.6:k==='oni'?0:Math.sin(j*Math.PI)*.8;sc=k==='oni'?1-j*.4:1;a.yaw+=angDiff(a.yaw,Math.atan2(P.x-a.x,P.z-a.z))*Math.min(1,dt*4)}
   else if(!P.dead){const dx=a.x-lx,dz=a.z-lz,d=Math.hypot(dx,dz);
-   if(d>16){a.x=lx-Math.sin(P.yaw)*2;a.z=lz-Math.cos(P.yaw)*2}
-   else if(d>2.4){mv=Math.min((d-2.2)*4,P.def.speed*1.7);stepTo(a,lx+dx/d*2.2,lz+dz/d*2.2,mv,dt)}
+   const gap=2.2*GR;if(d>16){a.x=lx-Math.sin(P.yaw)*2;a.z=lz-Math.cos(P.yaw)*2}
+   else if(d>gap+.2){mv=Math.min((d-gap)*4,P.def.speed*1.7);stepTo(a,lx+dx/d*gap,lz+dz/d*gap,mv,dt)}
    collide(a,.4);a.yaw+=angDiff(a.yaw,mv>.1?a.ty:P.yaw)*Math.min(1,dt*(mv>.1?10:2))}
   let y=groundY(a.x,a.z);if(inWater(a.x,a.z))y=k==='yuki'?WATER:Math.max(y,-1.4);if(k==='yuki')y+=.3+Math.sin(T*2+1)*.1;
   a.ph+=mv*dt*(k==='oni'?2:2.8);const sw=mv>.1?Math.sin(a.ph)*.7:0;
@@ -906,7 +950,7 @@ function updAllies(dt){senseTxt='';
    if(k==='tengu'){yo+=b*3;U.arms[1].rotation.x=-2.4*b}
    else if(k==='yuki')U.arms.forEach(r=>r.rotation.x=-1.6*b);
    else if(k==='oni')U.arms[1].rotation.x=q<.45?-3*q/.45:lerp(-3,-.2,Math.min(1,(q-.45)/.15));
-   else{yo+=b*1.2;U.arms.forEach(r=>r.rotation.x=-2.2*b);if(k==='tanuki')a.g.scale.setScalar(1+b*1.2)}}
+   else{yo+=b*1.2;U.arms.forEach(r=>r.rotation.x=-2.2*b);if(k==='tanuki')sc=1+b*1.2}}
   else U.arms.forEach((r,i)=>r.rotation.x=(i?sw:-sw)*.5);
   if(U.tails)U.tails.forEach((ch,ti)=>ch.forEach((n,i)=>{n.rotation.x=(i?-.2:-.9)+Math.sin(T*3+i*.6+ti)*.08;n.rotation.z=Math.sin(T*2.2+i*.5+ti*2)*.12*(ti?1:-1)}));
   if(U.tail)U.tail.rotation.y=Math.sin(T*4)*.3;
@@ -914,14 +958,15 @@ function updAllies(dt){senseTxt='';
   if(U.head)U.head.rotation.z=Math.sin(T*7)*.18;
   if(U.wings){const f=a.act>0||a.join>0?Math.sin(T*22)*.55:Math.sin(T*2.5)*.06+(mv>.1?.1:0);U.wings.forEach((w,i)=>w.rotation.z=(i?1:-1)*f)}
   const vis=!P.hidden;if(a.g.visible!==vis){a.g.visible=vis;burst(a.x,y+1,a.z,14,0x9aa6c8,1.5,1.5,.4,.5,0)}
+  wearRegalia(a.g,fullOn&&a.join<=0,a.ph*.3);a.g.scale.setScalar(sc*GR);
   a.g.position.set(a.x,y+yo,a.z);a.g.rotation.y=a.yaw;lx=a.x;lz=a.z}}
 function freeze(p,dur,after){p.state='frozen';p.t=dur;p.after=after;p.detect=0;p.path=[]}
 function partyScare(){if(mode!=='play'||paused||!P||P.dead)return;audio();
  if(party.length<2){hint(party.length?'Find one more hidden yokai to form a night parade':'Yokai hide in the river, town, forest and mountains. Find two to form a party',1);return}
  if(pcd>0)return;if(P.hidden)unhide();
  const has=k=>party.includes(k),ushi=time>=180&&time<210,cx=P.x,cz=P.z,y=groundY(cx,cz),P0=P;
- const r=13+(has('tengu')?6:0)+(has('kappa')?(Math.abs(cx-riverX(cz))<14?8:4):0),mult=(1+Math.min(party.length,4)*.25)*(has('tanuki')?1.5:1)*(ushi?2:1);
- pcd=PCD-(has('neko')?5:0);
+ const r=(13+(has('tengu')?6:0)+(has('kappa')?(Math.abs(cx-riverX(cz))<14?8:4):0))*(fullOn?1.25:1),mult=(1+Math.min(party.length,4)*.25)*(has('tanuki')?1.5:1)*(ushi?2:1);
+ pcd=pcdMax=fullOn?8:PCD-(has('neko')?5:0);
  for(const k of party)A[k].act=1.1;
  ring(cx,y+.3,cz,r,0xffffff,1);pop('百鬼夜行!',cx,y+4,cz,'big');SFX.parade();shake=Math.max(shake,.5);
  if(has('tengu'))fxTengu(r,cx,y,cz);if(has('yuki'))fxYuki(r,cx,y,cz);if(has('oni'))fxOni(r,cx,y,cz);
@@ -967,7 +1012,9 @@ function endGame(won){if(mode!=='play')return;mode='end';const nb=score>best;if(
  $('#eK').textContent=won?'夜明け':P.cause==='gasha'?'がしゃどくろ':P.cause==='skeleton'?'骸':'斬';
  $('#eT').textContent=won?'Dawn breaks':P.cause==='gasha'?'Devoured by the Gashadokuro':P.cause==='skeleton'?'Cut down by the bone army':'Cut down';
  $('#eD').textContent=won?`The ${P.def.name} slips back into legend as the sun comes up.`:P.cause==='gasha'?'The great skeleton found you in the open.':P.cause==='skeleton'?`A skeleton warrior ended your haunting at ${clockStr()}, so close to dawn.`:`A ${P.cause}${P.cause==='samurai'?'’s blade':'’s spear'} ended your haunting at ${clockStr()}.`;
- if(party.length)$('#eD').textContent+=' Your parade: '+party.map(k=>ALLY[k].name).join(', ')+'.';
+ if(won&&fullOn){$('#eK').textContent='百鬼夜行';$('#eT').textContent='The Hyakki Yagyō marched until dawn';$('#eD').textContent=`Every yokai of the night followed the ${P.def.name}, lanterns swaying and drums thundering, until the first light sent them all back into legend.`}
+ else if(party.length)$('#eD').textContent+=' Your parade: '+party.map(k=>ALLY[k].name).join(', ')+'.';
+ const fr=$('#eF');fr.hidden=!FREC.n;if(FREC.n)fr.textContent=(fullOn?`The full parade gathered at ${clockAt(fullAt)}${fullNew?', the earliest yet!':'.'}\n`:'')+`Full parades: ${FREC.n} · Earliest: ${clockAt(FREC.fast)} · `+Object.keys(YK).map(k=>YK[k].kj+(FREC.by.includes(k)?' ✓':' ○')).join('   ');
  $('#eS').textContent=score.toLocaleString();$('#eN').textContent=scares;$('#eC').textContent='×'+bestChain;
  $('#eB').textContent=nb&&score>0?'A new best night!':'Best night: '+best.toLocaleString();
  if(won)SFX.dawn();setTimeout(()=>$('#eAgain').focus(),50)}
@@ -1008,7 +1055,7 @@ let hudT=0;
 function updHud(dt){hudT-=dt;
  const cdk=P.def.cd?cd/P.def.cd:0;const bs=$('#bScare');bs.style.setProperty('--cd',cdk);bs.classList.toggle('ready',cd<=0);
  const bh=$('#bHide');bh.classList.toggle('on',P.hidden);bh.classList.toggle('can',canHide());$('#stam').style.display=P.type==='tanuki'?'block':'none';$('#stam b').style.width=(P.statue/6*100)+'%';
- const pb=$('#bParty'),lk=party.length<2;pb.style.setProperty('--pc',lk?1:pcd/PCD);pb.classList.toggle('lock',lk);pb.classList.toggle('ready',!lk&&pcd<=0);
+ const pb=$('#bParty'),lk=party.length<2;pb.style.setProperty('--pc',lk?1:pcd/pcdMax);pb.classList.toggle('lock',lk);pb.classList.toggle('ready',!lk&&pcd<=0);
  $('#seen').style.width=(maxDet*100)+'%';document.documentElement.style.setProperty('--v',(maxDet>.5?(maxDet-.5)*1.1:0).toFixed(2));
  if(hudT>0)return;hudT=.1;
  $('#score').textContent=score.toLocaleString();$('#pk').textContent=lk?party.length+'/2 allies':'F';
