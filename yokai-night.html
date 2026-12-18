@@ -47,7 +47,7 @@ h1{font-size:clamp(38px,6vw,60px);color:var(--moon)}
 <div id="load">Summoning the night…</div>
 
 <div id="menu" class="ov" hidden>
-  <div class="mhead"><p class="kanji">妖怪夜行</p><h1>Yokai night</h1><p class="sub">Haunt the moonlit paddies, river and cedar wood until dawn, and seek allies in the northern mountains. Choose your yokai.</p></div>
+  <div class="mhead"><p class="kanji">百鬼夜行</p><h1>Yokai Night Parade</h1><p class="sub">Haunt the moonlit paddies, river and cedar wood until dawn, and seek allies in the northern mountains. Choose your yokai.</p></div>
   <div><div class="cards" id="cards"></div>
   <p class="keys">WASD or arrows move · drag or Q / E turn the camera · Space fright · F party scare · H or Shift hide · P pause · M sound</p></div>
 </div>
@@ -65,12 +65,14 @@ h1{font-size:clamp(38px,6vw,60px);color:var(--moon)}
 .eye{display:flex;gap:8px;align-items:center;justify-content:center;font-size:12px;color:var(--dim);margin-top:6px}
 .eye i{width:120px;height:6px;border-radius:3px;background:rgba(255,255,255,.14);overflow:hidden}
 .eye b{display:block;height:100%;width:0;background:linear-gradient(90deg,#ffd23f,#ff3b2f)}
-#map{position:absolute;right:14px;top:12px;width:150px;height:150px;border-radius:50%;border:2px solid rgba(246,231,184,.35)}
-.sm{position:absolute;right:14px;top:170px;display:flex;gap:8px;pointer-events:auto}
+:root{--mm:190px}@media(max-width:520px){:root{--mm:150px}}
+#map{position:absolute;right:14px;top:12px;width:var(--mm);height:var(--mm);border-radius:50%;border:2px solid rgba(246,231,184,.35)}
+.sm{position:absolute;right:14px;top:calc(var(--mm) + 20px);display:flex;gap:8px;pointer-events:auto}
 .sm button{width:44px;height:44px;border-radius:50%;border:1px solid rgba(246,231,184,.3);background:rgba(9,14,36,.75);font-size:14px}
 #banner{position:absolute;left:0;right:0;top:24%;text-align:center;font:800 clamp(28px,5vw,50px)/1.1 "Shippori Mincho",serif;color:var(--moon);text-shadow:0 0 24px #000,0 0 6px #000;opacity:0;transition:opacity .5s;padding:0 16px}
 #banner small{display:block;font:500 16px/1.4 "Zen Kaku Gothic New",sans-serif;color:var(--ink);margin-top:8px}
 #banner.red{color:#ff5a44}
+#banner .spin{display:block;width:130px;height:130px;margin:0 auto 6px}
 #hint{position:absolute;bottom:128px;left:50%;transform:translateX(-50%);background:rgba(8,12,30,.78);padding:6px 16px;border-radius:999px;font-size:14px;opacity:0;transition:opacity .2s;white-space:nowrap}
 .ab{position:absolute;right:20px;bottom:22px;display:flex;gap:14px;align-items:flex-end;pointer-events:auto}
 .ab button{border-radius:50%;display:grid;place-content:center;text-align:center;font-weight:700;line-height:1.1;border:0;padding:0}
@@ -86,10 +88,11 @@ h1{font-size:clamp(38px,6vw,60px);color:var(--moon)}
 #bParty span{width:68px;height:68px;border-radius:50%;background:rgba(9,14,36,.9);display:grid;place-content:center;font-size:13px}
 #bParty.ready span{box-shadow:inset 0 0 18px #ff8a5c}
 #bParty.lock{opacity:.5}
-#party{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px;max-width:200px}
-#party span{width:34px;height:34px;border-radius:50%;display:grid;place-content:center;font:800 12px/1 "Shippori Mincho",serif;background:rgba(9,14,36,.7);border:1px solid rgba(246,231,184,.15);color:rgba(246,231,184,.28)}
-#party span.l{font-size:9px;letter-spacing:-.05em}
-#party span.on{color:#0a1230;background:var(--a);border-color:var(--a)}
+#party{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;max-width:240px}
+#party span{width:42px;height:42px;box-sizing:border-box;border-radius:50%;overflow:hidden;background:radial-gradient(circle at 50% 35%,#26305a,#0b1130 75%);border:1.5px solid rgba(246,231,184,.15);transition:border-color .3s,box-shadow .3s}
+#party span img{display:block;width:100%;height:100%;filter:grayscale(.85) brightness(.55);opacity:.7;transition:filter .3s,opacity .3s}
+#party span.on{border:3.5px solid var(--a);box-shadow:0 0 10px var(--a)}
+#party span.on img{filter:none;opacity:1}
 #stam{display:block;height:4px;width:40px;margin:4px auto 0;border-radius:2px;background:rgba(255,255,255,.15);overflow:hidden}
 #stam b{display:block;height:100%;background:var(--c)}
 #joy{position:absolute;left:26px;bottom:26px;width:128px;height:128px;border-radius:50%;background:rgba(9,14,36,.45);border:2px solid rgba(246,231,184,.22);pointer-events:auto;touch-action:none;display:none}
@@ -384,17 +387,17 @@ const ffN=170,ffBase=[],ffGeo=new THREE.BufferGeometry();
 function limb(p,x,y,z,geo,mat,off){const g=new THREE.Group();g.position.set(x,y,z);p.add(g);mesh(geo,mat,0,off,0,g);return g}
 function eyes(g,col,y,z,dx,r=.065){for(const s of[-1,1]){const e=mesh(new THREE.SphereGeometry(r,6,4),BM(col),s*dx,y,z,g);e.castShadow=false}}
 function makeKappa(){const g=new THREE.Group(),G=M('#4e9a5c'),D=M('#36703f');
- mesh(new THREE.SphereGeometry(.5,7,5),G,0,.78,0,g).scale.set(1,1.15,.9);
- const sh=mesh(new THREE.SphereGeometry(.56,8,4,0,TAU,0,Math.PI/2),M('#5a3d22'),0,.82,-.2,g);sh.rotation.x=-Math.PI/2;
- for(let i=0;i<5;i++)mesh(new THREE.BoxGeometry(.5,.04,.04),M('#3a2614'),0,.5+i*.15,-.73+Math.abs(i-2)*.06,g);
- mesh(new THREE.SphereGeometry(.36,6,4),M('#c9c36a'),0,.72,.25,g).scale.z=.5;
+ mesh(new THREE.SphereGeometry(.44,8,5),G,0,.78,0,g).scale.set(1,1.15,.9);
+ const sh=mesh(new THREE.SphereGeometry(.5,8,4,0,TAU,0,Math.PI/2),M('#5a3d22'),0,.82,-.2,g);sh.rotation.x=-Math.PI/2;
+ for(let i=0;i<5;i++)mesh(new THREE.BoxGeometry(.44,.04,.04),M('#3a2614'),0,.52+i*.14,-.67+Math.abs(i-2)*.06,g);
+ mesh(new THREE.SphereGeometry(.32,6,4),M('#c9c36a'),0,.72,.23,g).scale.z=.5;
  mesh(new THREE.SphereGeometry(.36,7,5),G,0,1.42,.05,g);
- mesh(new THREE.ConeGeometry(.13,.32,4),M('#e0b23a'),0,1.36,.42,g).rotation.x=Math.PI/2;
+ {const bk=mesh(new THREE.ConeGeometry(.13,.32,4),M('#e0b23a'),0,1.36,.42,g);bk.rotation.x=Math.PI/2;bk.scale.x=1.5}
  mesh(new THREE.CylinderGeometry(.25,.2,.08,8),M('#d9eef5'),0,1.76,0,g);
  const w=new THREE.Mesh(new THREE.CircleGeometry(.2,8),BM(0x8fd8ff));w.rotation.x=-Math.PI/2;w.position.y=1.805;g.add(w);
  for(let i=0;i<10;i++){const a=i/10*TAU,h=mesh(new THREE.ConeGeometry(.07,.24,3),D,Math.sin(a)*.3,1.66,Math.cos(a)*.3,g);h.rotation.set(Math.cos(a)*.9,0,-Math.sin(a)*.9)}
  eyes(g,0xffe45c,1.5,.31,.14);
- const arms=[-1,1].map(s=>{const a=limb(g,s*.47,1.05,0,new THREE.CylinderGeometry(.07,.06,.55,5),G,-.27);mesh(new THREE.BoxGeometry(.16,.06,.2),D,0,-.56,.04,a);a.rotation.z=s*.25;return a});
+ const arms=[-1,1].map(s=>{const a=limb(g,s*.42,1.05,0,new THREE.CylinderGeometry(.07,.06,.55,5),G,-.27);mesh(new THREE.BoxGeometry(.16,.06,.2),D,0,-.56,.04,a);a.rotation.z=s*.25;return a});
  const legs=[-1,1].map(s=>{const l=limb(g,s*.2,.42,0,new THREE.CylinderGeometry(.1,.09,.4,5),G,-.2);mesh(new THREE.BoxGeometry(.22,.06,.32),D,0,-.4,.06,l);return l});
  g.userData={legs,arms};return g}
 function makeTanuki(){const g=new THREE.Group(),Bn=M('#8a6a45'),Dk=M('#2a2018'),Cr=M('#d9c49a');
@@ -466,6 +469,23 @@ function makeGasha(){const g=new THREE.Group(),bone=new THREE.MeshPhongMaterial(
  for(const s of[-1,1]){mesh(new THREE.SphereGeometry(.62,6,4),dark,s*.8,.25,1.72,head);const e=mesh(new THREE.SphereGeometry(.24,6,4),BM(0xff3a2a),s*.8,.25,2.08,head);e.castShadow=false;const gl=glow(0xff3020,4.5,.95);gl.position.set(s*.8,.25,2.3);head.add(gl)}
  mesh(new THREE.ConeGeometry(.3,.6,3),dark,0,-.55,2.15,head).rotation.x=Math.PI;
  g.userData={legs,arms,head,jaw};return g}
+function makeSkel(w){const g=new THREE.Group(),bone=M('#d9cfb2',{emissive:0x2a241a}),dk=M('#120e16'),Ir=M('#34343c',{shininess:40});
+ const legs=[-1,1].map(s=>{const l=limb(g,s*.15,.9,0,new THREE.CylinderGeometry(.05,.04,.85,4),bone,-.42);mesh(new THREE.BoxGeometry(.14,.06,.26),bone,0,-.86,.05,l);return l});
+ mesh(new THREE.BoxGeometry(.42,.12,.2),bone,0,.95,0,g);
+ for(let i=0;i<4;i++)mesh(new THREE.BoxGeometry(.09,.1,.09),bone,0,1.05+i*.13,-.06,g);
+ for(let i=0;i<3;i++){const geo=new THREE.TorusGeometry(.24-i*.03,.03,3,8,Math.PI*1.4);geo.rotateX(Math.PI/2);geo.rotateY(1.2*Math.PI);mesh(geo,bone,0,1.55-i*.13,0,g)}
+ mesh(new THREE.BoxGeometry(.6,.08,.14),bone,0,1.66,-.03,g);
+ for(const s of[-1,1])mesh(new THREE.BoxGeometry(.2,.08,.3),Ir,s*.32,1.72,0,g).rotation.z=s*.4;
+ const head=new THREE.Group();head.position.set(0,1.92,0);g.add(head);
+ mesh(new THREE.SphereGeometry(.19,7,5),bone,0,0,0,head);mesh(new THREE.BoxGeometry(.2,.1,.18),bone,0,-.15,.06,head);
+ for(const s of[-1,1]){mesh(new THREE.SphereGeometry(.06,5,4),dk,s*.075,.02,.16,head);const e=mesh(new THREE.SphereGeometry(.03,4,3),BM(0xff3a2a),s*.075,.02,.19,head);e.castShadow=false}
+ mesh(new THREE.SphereGeometry(.23,7,4,0,TAU,0,Math.PI/2),Ir,0,.03,-.01,head);
+ const gl=glow(0xff3020,.9,.7);gl.position.set(0,.02,.24);head.add(gl);
+ const arms=[-1,1].map(s=>{const a=limb(g,s*.3,1.64,0,new THREE.CylinderGeometry(.04,.035,.62,4),bone,-.31);mesh(new THREE.BoxGeometry(.08,.1,.05),bone,0,-.66,0,a);return a});
+ const blade=new THREE.Group();blade.position.set(0,-.66,0);arms[1].add(blade);
+ if(w==='spear'){mesh(new THREE.CylinderGeometry(.025,.025,2.2,4),M('#4a3a2a'),0,.3,0,blade);mesh(new THREE.ConeGeometry(.05,.3,4),M('#a8a8a0',{shininess:60}),0,1.5,0,blade);arms[1].rotation.x=-.2}
+ else{mesh(new THREE.BoxGeometry(.035,.035,.22),M('#2a1c14'),0,0,0,blade);mesh(new THREE.BoxGeometry(.02,.05,.95),M('#b8bcc4',{shininess:60}),0,0,.58,blade)}
+ g.userData={legs,arms,head,blade};return g}
 
 function makeTengu(){const g=new THREE.Group(),Rd=M('#c4352a'),Wh=M('#ece8dc'),Bk=M('#1a1922'),Gy=M('#2a2834'),Wd=M('#6b4a2a'),Pu=M('#4a3f5e');
  const legs=[-1,1].map(s=>{const l=limb(g,s*.14,.82,0,new THREE.CylinderGeometry(.1,.08,.72,5),Pu,-.36);mesh(new THREE.BoxGeometry(.2,.06,.36),Wd,0,-.76,.04,l);mesh(new THREE.BoxGeometry(.18,.16,.05),Wd,0,-.86,.04,l);return l});
@@ -622,10 +642,16 @@ const SFX={
   kodama:()=>{for(let i=0;i<5;i++)noise(.04,q,1800,'bandpass',i*.09)}})[k]()},
  parade(){tone(110,2.2,'sine',.35);tone(165,2,'triangle',.08);for(const k of party)SFX[k]()}};
 const music=new Audio('parade.mp3');music.loop=true;music.volume=0;
-function updMusic(dt){const on=mode==='play'&&party.length>=2&&!paused&&!muted&&!document.hidden;
- if(on){if(music.paused)music.play().catch(()=>{});music.volume=Math.min(.6,music.volume+dt*.4)}
- else if(!music.paused){music.volume=Math.max(0,music.volume-dt*1.5);if(music.volume<=0||mode!=='play'||muted)music.pause()}}
-setInterval(()=>{if(!AC||muted||document.hidden||paused||!music.paused)return;const f=R(3800,4700);for(let i=0;i<3;i++)tone(f,.035,'sine',.018,0,i*.07)},650);
+const skel=new Audio('skeleton.mp3');skel.loop=true;skel.volume=0;
+function fadeTrack(a,on,dt){
+ if(on){if(a.paused)a.play().catch(()=>{});a.volume=Math.min(.6,a.volume+dt*.4)}
+ else if(!a.paused){a.volume=Math.max(0,a.volume-dt*1.5);if(a.volume<=0||mode!=='play'||muted)a.pause()}}
+function updMusic(dt){const ok=mode==='play'&&!paused&&!muted&&!document.hidden;
+ const paradeOn=ok&&party.length>=BANISH;
+ const skelOn=ok&&!paradeOn&&(G.state==='rise'||G.state==='roam'||G.state==='grab');
+ fadeTrack(music,paradeOn,dt);fadeTrack(skel,skelOn,dt);
+ if(!skelOn&&skel.paused&&G.state==='away')skel.currentTime=0}
+setInterval(()=>{if(!AC||muted||document.hidden||paused||!music.paused||!skel.paused)return;const f=R(3800,4700);for(let i=0;i<3;i++)tone(f,.035,'sine',.018,0,i*.07)},650);
 
 /* ---------- state ---------- */
 let mode='menu',paused=false,P=null,people=[],choice='kappa',time=0,score=0,scares=0,combo=0,bestChain=0,lastScare=-99,cd=0,ushiShown=false,yaw=Math.PI/2,camDist=13,camEff=13,shake=0,T=0,maxDet=0,pcd=0,mtnShown=false,tipShown=false,senseTxt='';
@@ -633,6 +659,12 @@ let best=0;try{best=+localStorage.getItem('yokai-night-best')||0}catch(e){}
 const fxs=[],keys={},focus=new THREE.Vector3(SX,0,SZ);
 const G={g:makeGasha(),state:'away',t:40,x:0,z:0,yaw:0,meter:0,hunt:false,lost:0,ph:0,rt:0,tx:0,tz:0,stepS:1};
 G.g.visible=false;scene.add(G.g);
+/* final round: from FINAL until dawn the Gashadokuro moves at double speed with an army of bone warriors */
+const FINAL=NIGHT-55,ARMY=6;
+const SK=Array.from({length:ARMY},(_,i)=>{const w=i%2?'spear':'katana',g=makeSkel(w);g.visible=false;scene.add(g);return{g,w,i,state:'off',x:0,z:0,yaw:0,ty:0,t:0,ph:R(0,TAU),detect:0,lost:0,last:null}});
+function raiseArmy(){SK.forEach((m,i)=>{const a=G.yaw+i/ARMY*TAU,r=R(6,9);m.x=clamp(G.x+Math.sin(a)*r,-LIM,LIM);m.z=clamp(G.z+Math.cos(a)*r,ZMIN,LIM);m.yaw=m.ty=G.yaw;m.state='rise';m.t=1.5+i*.25;m.detect=0;m.lost=0;m.g.visible=true;m.g.rotation.set(0,m.yaw,0);m.g.scale.set(1,1,1)})}
+function sinkArmy(){for(const m of SK)if(m.state!=='off'&&m.state!=='sink'){m.state='sink';m.t=1.5;m.g.rotation.set(0,m.yaw,0);m.g.scale.set(1,1,1)}}
+function hideArmy(){for(const m of SK){m.state='off';m.g.visible=false}}
 
 function banner(t,s,red){const b=$('#banner');b.innerHTML='';b.append(t);if(s){const sm=document.createElement('small');sm.textContent=s;b.append(sm)}b.className=red?'red':'';b.style.opacity=1;clearTimeout(banner.t);banner.t=setTimeout(()=>b.style.opacity=0,2800)}
 const v3=new THREE.Vector3();
@@ -706,29 +738,58 @@ function updPerson(p,dt){
 /* ---------- gashadokuro ---------- */
 function updGasha(dt){
  const g=G.g,U=g.userData;
- if(G.state==='away'){G.t-=dt;if(G.t<5&&G.t+dt>=5){banner('The ground trembles…','Something enormous is waking.',true);SFX.rumble()}if(G.t<5)shake=Math.max(shake,.15);
-  if(G.t<=0){const a=R(0,TAU);G.x=clamp(P.x+Math.cos(a)*44,-82,82);G.z=clamp(P.z+Math.sin(a)*44,-160,82);G.state='rise';G.t=3;G.meter=0;G.hunt=false;g.visible=true;G.yaw=Math.atan2(P.x-G.x,P.z-G.z);banner('がしゃどくろ','The Gashadokuro rises. Hide!',true);SFX.roar()}return}
+ if(!G.final&&time>=FINAL){G.final=true;if(G.state==='away')G.t=Math.min(G.t,6);else if(G.state!=='sink'){raiseArmy();banner('がしゃどくろ','Dawn is near. The Gashadokuro calls its bone army!',true);SFX.roar()}}
+ if(G.state==='away'){if(G.final)G.t=Math.min(G.t,6);G.t-=dt;if(G.t<5&&G.t+dt>=5){banner('The ground trembles…','Something enormous is waking.',true);SFX.rumble()}if(G.t<5)shake=Math.max(shake,.15);
+  if(G.t<=0){const a=R(0,TAU);G.x=clamp(P.x+Math.cos(a)*44,-82,82);G.z=clamp(P.z+Math.sin(a)*44,-160,82);G.state='rise';G.t=3;G.meter=0;G.hunt=false;g.visible=true;G.yaw=Math.atan2(P.x-G.x,P.z-G.z);if(G.final){raiseArmy();banner('がしゃどくろ · 最後','Before dawn it rises swifter than ever, with an army of bones!',true)}else banner('がしゃどくろ','The Gashadokuro rises. Hide!',true);SFX.roar()}return}
  const gy=groundY(G.x,G.z),dx=P.x-G.x,dz=P.z-G.z,dist=Math.hypot(dx,dz);
  if(G.state==='rise'){G.t-=dt;g.position.set(G.x,gy-24*(G.t/3)**1.5,G.z);g.rotation.y=G.yaw;shake=Math.max(shake,.5);if(G.t<=0){G.state='roam';G.t=28;G.rt=0}return}
- if(G.state==='sink'){G.t-=dt;g.position.set(G.x,gy-24*(1-G.t/3)**1.5,G.z);shake=Math.max(shake,.3);if(G.t<=0){G.state='away';G.t=R(35,55);g.visible=false}return}
- let spd=3,tx=G.tx,tz=G.tz;
+ if(G.state==='sink'){G.t-=dt;g.position.set(G.x,gy-24*(1-G.t/3)**1.5,G.z);shake=Math.max(shake,.3);if(G.t<=0){G.state='away';G.t=G.final?10:R(35,55);g.visible=false}return}
+ const fm=G.final?2:1;let spd=3*fm,tx=G.tx,tz=G.tz;
  const r=perceive(G,28,TAU)*1.1;
  if(r>0)G.meter+=r*dt;else G.meter=Math.max(0,G.meter-.25*dt);
  if(G.meter>=1&&!G.hunt){G.hunt=true;G.meter=1;SFX.roar();banner('It sees you!','Break its line of sight. Hide!',true)}
- if(G.hunt){if(unseen()){G.lost+=dt;if(G.lost>1.5){G.hunt=false;G.meter=.3}}else{G.lost=0;tx=P.x;tz=P.z}spd=6}
+ if(G.hunt){if(unseen()){G.lost+=dt;if(G.lost>1.5){G.hunt=false;G.meter=.3}}else{G.lost=0;tx=P.x;tz=P.z}spd=6*fm}
  else{G.rt-=dt;if(G.rt<=0){G.rt=6;G.tx=clamp(P.x+R(-16,16),-85,85);G.tz=clamp(P.z+R(-16,16),-160,85)}tx=G.tx;tz=G.tz}
  maxDet=Math.max(maxDet,G.hunt?1:G.meter);
- if(G.state==='grab'){G.t-=dt;const k=1-G.t/.9;U.arms[1].rotation.x=-k*1.9;U.arms[1].userData.el.rotation.x=-k*.6;U.jaw.rotation.x=k*.5;if(G.t<=0){if(dist<10&&!unseen())kill('gasha');G.state='roam';U.arms[1].rotation.x=0}}
+ if(G.state==='grab'){G.t-=dt;const k=1-G.t/(.9/fm);U.arms[1].rotation.x=-k*1.9;U.arms[1].userData.el.rotation.x=-k*.6;U.jaw.rotation.x=k*.5;if(G.t<=0){if(dist<10&&!unseen())kill('gasha');G.state='roam';U.arms[1].rotation.x=0}}
  else{
   const d=Math.hypot(tx-G.x,tz-G.z);if(d>2){const s=Math.min(d,spd*dt);G.x+=(tx-G.x)/d*s;G.z+=(tz-G.z)/d*s;G.yaw+=angDiff(G.yaw,Math.atan2(tx-G.x,tz-G.z))*Math.min(1,dt*2);G.ph+=spd*dt*.42;
    const st=Math.sign(Math.sin(G.ph));if(st!==G.stepS){G.stepS=st;const v=clamp(1-dist/60,0,1);if(v>0){shake=Math.max(shake,v*.9);SFX.thud(v)}}}
-  if(G.hunt&&dist<8){G.state='grab';G.t=.9}
-  G.t-=dt;if(G.t<=0&&!G.hunt&&G.state==='roam'){G.state='sink';G.t=3;banner('The Gashadokuro sinks away',null);return}}
+  if(G.hunt&&dist<8){G.state='grab';G.t=.9/fm}
+  G.t-=dt;if(G.t<=0&&!G.hunt&&G.state==='roam'&&!G.final){G.state='sink';G.t=3;banner('The Gashadokuro sinks away',null);return}}
  G.x=clamp(G.x,-90,90);G.z=clamp(G.z,-165,90);
  g.position.set(G.x,gy,G.z);g.rotation.y=G.yaw;
  const sw=Math.sin(G.ph)*.35;U.legs[0].rotation.x=sw;U.legs[1].rotation.x=-sw;U.legs[0].userData.knee.rotation.x=Math.max(0,-sw)*.8;U.legs[1].userData.knee.rotation.x=Math.max(0,sw)*.8;
  if(G.state!=='grab'){U.arms[0].rotation.x=-sw*.6;U.arms[1].rotation.x=sw*.6;U.jaw.rotation.x=G.hunt?.25+Math.sin(T*8)*.1:.05}
  U.head.rotation.y=clamp(angDiff(G.yaw,Math.atan2(dx,dz)),-.8,.8);}
+
+/* ---------- bone army ---------- */
+function updSkels(dt){
+ if(G.state==='sink'||G.state==='away')sinkArmy();
+ for(const m of SK){if(m.state==='off')continue;
+  const g=m.g,U=g.userData,wet=inWater(m.x,m.z)?.6:1,dx=P.x-m.x,dz=P.z-m.z,dist=Math.hypot(dx,dz);let mv=0;
+  let gy=groundY(m.x,m.z);if(inWater(m.x,m.z))gy=Math.max(gy,-1.4);
+  if(m.state==='rise'){m.t-=dt;g.position.set(m.x,gy-2.2*clamp(m.t/1.5,0,1),m.z);g.rotation.y=m.yaw;if(m.t<=1.5&&m.t+dt>1.5)burst(m.x,gy+.3,m.z,14,0x8a7a66,2,3,.4,.8,8);if(m.t<=0)m.state='follow';continue}
+  if(m.state==='sink'){m.t-=dt;g.position.set(m.x,gy-2.2*(1-clamp(m.t/1.5,0,1)),m.z);if(m.t<=0){m.state='off';g.visible=false}continue}
+  if(m.state==='down'){m.t-=dt;const k=m.t<.6?m.t/.6:1;g.scale.set(1,1-.75*k,1);g.rotation.set(0,m.yaw,.5*k);g.position.set(m.x,gy,m.z);if(m.t<=0){m.state='search';m.t=4;m.last={x:P.x,z:P.z};g.scale.set(1,1,1);g.rotation.set(0,m.yaw,0)}continue}
+  if(m.state==='follow'||m.state==='search'){
+   const r=perceive(m,14,1.9)*1.4*(m.state==='search'?1.5:1);
+   if(r>0)m.detect+=r*dt;else m.detect=Math.max(0,m.detect-.3*dt);
+   if((m.detect>=1||(G.hunt&&!unseen()&&dist<30))){m.detect=1;m.state='chase';m.lost=0;if(m.i===0||!SK.some(o=>o!==m&&o.state==='chase'))SFX.alert();pop('骸!',m.x,gy+2.6,m.z,'bad')}}
+  switch(m.state){
+   case 'follow':{const a=G.yaw+m.i/ARMY*TAU,tx=G.x+Math.sin(a)*7,tz=G.z+Math.cos(a)*7,d=Math.hypot(tx-m.x,tz-m.z);if(d>1.2){mv=Math.min(7,d*1.2)*wet;stepTo(m,tx,tz,mv,dt)}else m.ty=G.yaw;break}
+   case 'chase':{if(unseen()){m.state='search';m.t=5;break}m.last={x:P.x,z:P.z};if(dist>24){m.lost+=dt;if(m.lost>3){m.state='search';m.t=5;break}}else m.lost=0;
+    mv=5.5*wet;stepTo(m,P.x,P.z,mv,dt);if(dist<1.7){m.state='strike';m.t=.42;SFX.swish()}break}
+   case 'strike':m.ty=Math.atan2(dx,dz);m.t-=dt;if(m.t<=0){if(dist<2.6&&!unseen())kill('skeleton');else m.state='chase'}break;
+   case 'search':{m.t-=dt;if(m.last&&stepTo(m,m.last.x,m.last.z,3.4*wet,dt)>1)mv=3.4*wet;else if(Math.random()<dt)m.ty=m.yaw+R(-2,2);if(m.t<=0){m.state='follow';m.detect=0}break}}
+  collide(m,.35);m.yaw+=angDiff(m.yaw,m.ty)*Math.min(1,dt*8);
+  m.ph+=mv*dt*3.2;const sw=mv>.1?Math.sin(m.ph)*.75:0;
+  g.position.set(m.x,gy+(mv>.1?Math.abs(Math.cos(m.ph))*.05:0),m.z);g.rotation.y=m.yaw;
+  U.legs[0].rotation.x=sw;U.legs[1].rotation.x=-sw;U.arms[0].rotation.x=-sw*.6;
+  const fight=m.state==='chase'||m.state==='strike';
+  U.arms[1].rotation.x=m.state==='strike'?lerp(.6,-2.6,m.t/.42):fight?-1.3:(m.w==='spear'?-.2:sw*.6);
+  U.head.rotation.z=Math.sin(T*9+m.i)*.06;
+  maxDet=Math.max(maxDet,fight?1:m.detect)}}
 
 /* ---------- player ---------- */
 function canHide(){if(!P||P.dead)return false;if(P.type==='tanuki')return P.statue>1;if(P.cover)return true;return P.type==='kappa'&&(P.inWater||P.inPaddy)}
@@ -752,9 +813,10 @@ function scare(){if(mode!=='play'||paused||!P||P.dead||cd>0)return;audio();if(P.
   const pts=Math.round((p.armed?300:100)*(behind?1.5:1)*combo*(ushi?2:1));score+=pts;scares++;
   p.state='flee';p.t=R(5,7);p.from={x:P.x,z:P.z};p.wary=18;p.detect=0;p.path=[];
   setTimeout(SFX.scream,hits*90);pop('+'+pts+(behind?' ambush':''),p.x,py,p.z,combo>2?'big':'')}
+ for(const m of SK)if((m.state==='follow'||m.state==='search')&&Math.hypot(m.x-P.x,m.z-P.z)<=r){m.state='chase';m.detect=1;m.lost=0;pop('Unafraid!',m.x,groundY(m.x,m.z)+2.6,m.z,'bad')}
  alertGuards(P.x,P.z,16)}
 function kill(cause){if(P.dead)return;P.dead=true;P.deadT=0;P.cause=cause;unhide();SFX.death();shake=1;
- if(cause==='gasha'){banner('Devoured','The Gashadokuro caught you.',true)}else banner('Cut down',cause==='samurai'?'A samurai’s blade found you.':'A hunter’s spear found you.',true)}
+ if(cause==='gasha'){banner('Devoured','The Gashadokuro caught you.',true)}else if(cause==='skeleton')banner('Cut down','A bone warrior’s blade found you.',true);else banner('Cut down',cause==='samurai'?'A samurai’s blade found you.':'A hunter’s spear found you.',true)}
 function updPlayer(dt){
  let ix=0,iz=0;if(keys.KeyW||keys.ArrowUp)iz+=1;if(keys.KeyS||keys.ArrowDown)iz-=1;if(keys.KeyA||keys.ArrowLeft)ix-=1;if(keys.KeyD||keys.ArrowRight)ix+=1;
  ix+=joy.x;iz-=joy.y;const il=Math.hypot(ix,iz);if(il>1){ix/=il;iz/=il}
@@ -791,8 +853,16 @@ function updPlayer(dt){
 
 /* ---------- allies & night parade ---------- */
 const BANISH=4;
-function updPartyUI(){$('#party').innerHTML=Object.keys(ALLY).filter(k=>!A[k].off).map(k=>`<span class="${A[k].found?'on':''}${ALLY[k].kj.length>2?' l':''}" style="--a:${ALLY[k].col}" title="${ALLY[k].name}">${ALLY[k].kj}</span>`).join('')}
-function resetAllies(){party.length=0;pcd=0;music.pause();music.currentTime=0;music.volume=0;mtnShown=tipShown=false;senseTxt='';
+/* head portraits for the party tray, rendered once from each ally's model: [head centre y, framed size] */
+const HEADF={kappa:[1.4,1.1],tanuki:[1.65,1.1],neko:[1.1,.95],tsukumogami:[1.5,1.5],kitsune:[1.2,.9],kodama:[1,.85],tengu:[2.02,1.05],yuki:[2.12,.68],oni:[2.75,1.35]},HEADS={};
+function meshBox(g){const box=new THREE.Box3();g.updateMatrixWorld(true);g.traverse(o=>{if(o.isMesh&&o.geometry&&o.visible){o.geometry.computeBoundingBox();box.union(o.geometry.boundingBox.clone().applyMatrix4(o.matrixWorld))}});return box}
+function renderHeads(){const r=new THREE.WebGLRenderer({antialias:true,alpha:true,preserveDrawingBuffer:true});r.setSize(128,128,false);
+ const s=new THREE.Scene();s.add(new THREE.HemisphereLight(0xc8d4ff,0x2a2030,1.15));const l=new THREE.DirectionalLight(0xfff0d8,1.1);l.position.set(2,4,5);s.add(l);const cam=new THREE.PerspectiveCamera(30,1,.05,100);
+ for(const k in ALLY){const g=ALLY[k].make(),box=meshBox(g),[y,sz]=HEADF[k]||[box.max.y-.5,1];s.add(g);
+  const d=sz/(2*Math.tan(15*Math.PI/180));cam.position.set(d*.22,y+sz*.08,box.max.z+d);cam.lookAt(0,y,box.max.z*.5);r.render(s,cam);HEADS[k]=r.domElement.toDataURL();s.remove(g)}
+ r.dispose()}
+function updPartyUI(){if(!HEADS.oni)renderHeads();$('#party').innerHTML=Object.keys(ALLY).filter(k=>!A[k].off).map(k=>`<span class="${A[k].found?'on':''}" style="--a:${ALLY[k].col}" title="${ALLY[k].name}${A[k].found?' (in your parade)':''}"><img src="${HEADS[k]}" alt="${ALLY[k].name}"></span>`).join('')}
+function resetAllies(){party.length=0;pcd=0;music.pause();music.currentTime=0;music.volume=0;skel.pause();skel.currentTime=0;skel.volume=0;mtnShown=tipShown=false;senseTxt='';
  for(const k in A){const a=A[k],s=pick(SPOTS[k]),dis=k==='tanuki'||k==='tsukumogami';Object.assign(a,{found:false,off:!!a.d.start&&k===choice,s,join:0,act:0,snd:0});
   a.g.scale.set(1,1,1);a.g.rotation.set(0,0,0);a.g.visible=dis&&!a.off;
   if(dis){for(const o of SPOTS[k])o.decoy.visible=o!==s||a.off;a.g.position.set(s.x,s.y,s.z);a.g.rotation.y=s.yaw;if(k==='tanuki')statue(a.g,true);else kasaPose(a.g,true)}
@@ -802,9 +872,22 @@ function recruit(k){const a=A[k],s=a.s,dx=P.x-s.x,dz=P.z-s.z,d=Math.hypot(dx,dz)
  a.found=true;party.push(k);a.x=s.x+dx/d*o;a.z=s.z+dz/d*o;a.yaw=a.ty=Math.atan2(dx,dz);a.join=1.2;a.act=0;a.g.visible=true;a.g.rotation.set(0,a.yaw,0);
  if(k==='tanuki')statue(a.g,false);if(k==='tsukumogami')kasaPose(a.g,false);
  const y=groundY(a.x,a.z),c=new THREE.Color(a.d.col).getHex();burst(a.x,y+1.5,a.z,70,c,5,5,.5,1.2,4);ring(a.x,y+.2,a.z,5,c,.8);
- audio();SFX[k]();banner(a.d.kj+' · '+a.d.name+' joins you',a.d.join);updPartyUI();
+ audio();SFX[k]();banner(a.d.kj+' · '+a.d.name+' joins you',a.d.join);showJoin(k);updPartyUI();
  if(party.length===2)setTimeout(()=>{if(mode==='play')banner('百鬼夜行','Your night parade has formed. Press F for a party scare!')},3000);
  if(party.length===BANISH)setTimeout(()=>{if(mode==='play')banner('百鬼夜行',`A parade of ${BANISH+1}! Its scare can now drive off the Gashadokuro.`)},3000)}
+/* spinning portrait of a newly recruited ally, shown above the banner text */
+const JV={r:null,scene:null,cam:null,g:null,t:0};
+function showJoin(k){
+ if(!JV.r){const r=new THREE.WebGLRenderer({antialias:true,alpha:true});r.setPixelRatio(Math.min(2,devicePixelRatio));r.setSize(130,130,false);r.domElement.className='spin';
+  const s=new THREE.Scene();s.add(new THREE.HemisphereLight(0xc8d4ff,0x2a2030,1.1));const l=new THREE.DirectionalLight(0xfff0d8,1.1);l.position.set(3,5,4);s.add(l);
+  Object.assign(JV,{r,scene:s,cam:new THREE.PerspectiveCamera(30,1,.1,100)})}
+ if(JV.g)JV.scene.remove(JV.g);
+ const g=ALLY[k].make(),box=meshBox(g),sz=box.getSize(new THREE.Vector3()),c=box.getCenter(new THREE.Vector3());
+ const pv=new THREE.Group();g.position.set(-c.x,-c.y,-c.z);pv.add(g);JV.scene.add(pv);JV.g=pv;
+ const d=Math.max(sz.y,Math.hypot(sz.x,sz.z)*.8)*1.02/(2*Math.tan(15*Math.PI/180));JV.cam.position.set(0,sz.y*.15,d+sz.z/2);JV.cam.lookAt(0,0,0);
+ JV.t=0;$('#banner').prepend(JV.r.domElement);
+ const t0=performance.now();const spin=now=>{if(!JV.r.domElement.isConnected||JV.g!==pv)return;JV.t=(now-t0)/1000;if(JV.t>3.4){JV.r.domElement.remove();return}pv.rotation.y=JV.t*TAU*.75;pv.position.y=Math.abs(Math.sin(JV.t*TAU*.75))*sz.y*.06;JV.r.render(JV.scene,JV.cam);requestAnimationFrame(spin)};
+ requestAnimationFrame(spin)}
 function updAllies(dt){senseTxt='';
  for(const k in A){const a=A[k];if(a.found||a.off||P.dead)continue;const d=Math.hypot(P.x-a.s.x,P.z-a.s.z);
   if(d<4.6){recruit(k);continue}
@@ -861,7 +944,8 @@ function partyScare(){if(mode!=='play'||paused||!P||P.dead)return;audio();
   hit(p,1)}
  if(has('kodama'))setTimeout(()=>{if(mode!=='play'||P!==P0)return;const r2=r*1.6;ring(cx,y+.3,cz,r2,0xd8ffd0,1.1);ring(cx,y+.3,cz,r2*.8,0xd8ffd0,.9);SFX.kodama();
   for(const p of people)if(Math.hypot(p.x-cx,p.z-cz)<=r2&&p.state!=='flee'&&p.state!=='frozen'&&p.wary<=0)hit(p,.5)},1200);
- if(party.length>=BANISH&&(G.state==='roam'||G.state==='grab')&&Math.hypot(G.x-cx,G.z-cz)<35){G.state='sink';G.t=3;G.hunt=false;G.meter=0;const b=1000*(ushi?2:1);score+=b;banner('がしゃどくろ',`The night parade drives the Gashadokuro underground! +${b}`);pop('+'+b,G.x,groundY(G.x,G.z)+20,G.z,'big')}
+ for(const m of SK)if(m.state!=='off'&&m.state!=='rise'&&m.state!=='sink'&&m.state!=='down'&&Math.hypot(m.x-cx,m.z-cz)<=r){m.state='down';m.t=6;burst(m.x,y+1,m.z,24,0xd9cfb2,4,5,.45,1,12);pop('Shattered!',m.x,groundY(m.x,m.z)+2.4,m.z);const b=150*(ushi?2:1);score+=b}
+ if(party.length>=BANISH&&(G.state==='roam'||G.state==='grab')&&Math.hypot(G.x-cx,G.z-cz)<35){G.state='sink';G.t=3;G.hunt=false;G.meter=0;const b=1000*(ushi?2:1);score+=b;banner('がしゃどくろ',G.final?`The parade drives it under, but it will rise again before dawn! +${b}`:`The night parade drives the Gashadokuro underground! +${b}`);pop('+'+b,G.x,groundY(G.x,G.z)+20,G.z,'big')}
  alertGuards(cx,cz,r+8)}
 
 /* ---------- game flow ---------- */
@@ -871,18 +955,18 @@ function startGame(k){audio();choice=k;const d=YK[k];document.documentElement.st
  P={type:k,def:d,g:menuM[k],x:SX,z:SZ+stageZ[k],y:groundY(SX,SZ),yaw:-Math.PI/2,hidden:false,hm:'',statue:6,illusion:0,dead:false,deadT:0,ph:0,scareT:0,cover:null,inWater:false,inPaddy:false};
  P.g.rotation.set(0,0,0);
  yaw=Math.PI/2;time=0;score=0;scares=0;combo=0;bestChain=0;lastScare=-99;cd=0;ushiShown=false;shake=0;
- Object.assign(G,{state:'away',t:40,hunt:false,meter:0});G.g.visible=false;resetAllies();
+ Object.assign(G,{state:'away',t:40,hunt:false,meter:0,final:false});G.g.visible=false;hideArmy();resetAllies();
  for(let i=0;i<13;i++)spawnPerson(pick(UNARMED));for(let i=0;i<3;i++)spawnPerson(Math.random()<.6?'samurai':'hunter');
  mode='play';paused=false;$('#menu').hidden=true;$('#end').hidden=true;$('#pause').hidden=true;$('#hud').hidden=false;$('#atk').textContent=d.atk.split(' ').pop().replace(/^./,c=>c.toUpperCase());
  $('#best').textContent=best?'Best '+best.toLocaleString():'';
  banner(d.kj+' · '+d.name,'Scare villagers. Hide from blades. Survive until dawn.')}
-function toMenu(){mode='menu';paused=false;people.forEach(p=>scene.remove(p.g));people=[];G.g.visible=false;G.state='away';P=null;resetAllies();placeMenu();
+function toMenu(){mode='menu';paused=false;people.forEach(p=>scene.remove(p.g));people=[];G.g.visible=false;G.state='away';G.final=false;hideArmy();P=null;resetAllies();placeMenu();
  $('#menu').hidden=false;$('#hud').hidden=true;$('#end').hidden=true;$('#pause').hidden=true;document.documentElement.style.setProperty('--c',YK[choice].col);document.documentElement.style.setProperty('--v',0);hint('')}
 function endGame(won){if(mode!=='play')return;mode='end';const nb=score>best;if(nb){best=score;try{localStorage.setItem('yokai-night-best',best)}catch(e){}}
  $('#hud').hidden=true;$('#end').hidden=false;hint('');document.documentElement.style.setProperty('--v',0);
- $('#eK').textContent=won?'夜明け':P.cause==='gasha'?'がしゃどくろ':'斬';
- $('#eT').textContent=won?'Dawn breaks':P.cause==='gasha'?'Devoured by the Gashadokuro':'Cut down';
- $('#eD').textContent=won?`The ${P.def.name} slips back into legend as the sun comes up.`:P.cause==='gasha'?'The great skeleton found you in the open.':`A ${P.cause}${P.cause==='samurai'?'’s blade':'’s spear'} ended your haunting at ${clockStr()}.`;
+ $('#eK').textContent=won?'夜明け':P.cause==='gasha'?'がしゃどくろ':P.cause==='skeleton'?'骸':'斬';
+ $('#eT').textContent=won?'Dawn breaks':P.cause==='gasha'?'Devoured by the Gashadokuro':P.cause==='skeleton'?'Cut down by the bone army':'Cut down';
+ $('#eD').textContent=won?`The ${P.def.name} slips back into legend as the sun comes up.`:P.cause==='gasha'?'The great skeleton found you in the open.':P.cause==='skeleton'?`A skeleton warrior ended your haunting at ${clockStr()}, so close to dawn.`:`A ${P.cause}${P.cause==='samurai'?'’s blade':'’s spear'} ended your haunting at ${clockStr()}.`;
  if(party.length)$('#eD').textContent+=' Your parade: '+party.map(k=>ALLY[k].name).join(', ')+'.';
  $('#eS').textContent=score.toLocaleString();$('#eN').textContent=scares;$('#eC').textContent='×'+bestChain;
  $('#eB').textContent=nb&&score>0?'A new best night!':'Best night: '+best.toLocaleString();
@@ -894,7 +978,7 @@ const hourName=()=>{const h=(23+time/60)%24;if(time>=180&&time<210)return['丑�
 let maintT=0;
 function update(dt){
  if(!P.dead)time+=dt;cd=Math.max(0,cd-dt);pcd=Math.max(0,pcd-dt);maxDet=0;
- updPlayer(dt);updAllies(dt);for(const p of people)updPerson(p,dt);updGasha(dt);
+ updPlayer(dt);updAllies(dt);for(const p of people)updPerson(p,dt);updGasha(dt);updSkels(dt);
  if(!tipShown&&time>14){tipShown=true;if(!party.length)banner('百鬼夜行','Yokai hide in the river, the town, the forest and the northern mountains. Find them to form a parade.')}
  if(!mtnShown&&P.z<-92){mtnShown=true;banner('山 · The mountains','Three yokai hide up here. Look for strange signs.')}
  if(time>=180&&!ushiShown){ushiShown=true;banner('丑三つ時','The witching hour. Every scare counts double.',true);SFX.bell()}
@@ -918,6 +1002,7 @@ function drawMap(){const oz=(clamp(P?P.z:0,-80,0)+80)*1.5,Zv=z=>Z2M(z)-oz;mx.dra
  for(const p of people){mx.fillStyle=p.state==='chase'||p.state==='strike'?'#ff3b2f':p.state==='frozen'?'#9fe0ff':p.armed?'#ff8a70':p.wary>0||p.state==='flee'?'#7f88a6':'#f3ead0';mx.beginPath();mx.arc(W2M(p.x),Zv(p.z),p.armed?5:4,0,TAU);mx.fill()}
  for(const k of party){mx.fillStyle=ALLY[k].col;mx.beginPath();mx.arc(W2M(A[k].x),Zv(A[k].z),3.5,0,TAU);mx.fill()}
  if(G.state!=='away'){mx.strokeStyle='rgba(255,60,40,.35)';mx.lineWidth=2;mx.beginPath();mx.arc(W2M(G.x),Zv(G.z),28*1.5,0,TAU);mx.stroke();mx.fillStyle=G.hunt?'#ff2a1a':'#c0302a';mx.beginPath();mx.arc(W2M(G.x),Zv(G.z),10+Math.sin(T*6)*2,0,TAU);mx.fill();mx.fillStyle='#fff';mx.font='bold 13px sans-serif';mx.textAlign='center';mx.fillText('骸',W2M(G.x),Zv(G.z)+5)}
+ for(const m of SK)if(m.state!=='off'&&m.state!=='sink'){mx.fillStyle=m.state==='chase'||m.state==='strike'?'#ff3b2f':m.state==='down'?'#6a6458':'#e8dcc0';mx.fillRect(W2M(m.x)-3.5,Zv(m.z)-3.5,7,7)}
  if(P){const x=W2M(P.x),z=Zv(P.z);mx.save();mx.translate(x,z);mx.rotate(-P.yaw+Math.PI);mx.fillStyle=P.hidden?'#556':P.def.col;mx.beginPath();mx.moveTo(0,-9);mx.lineTo(7,7);mx.lineTo(-7,7);mx.closePath();mx.fill();mx.restore()}}
 let hudT=0;
 function updHud(dt){hudT-=dt;
@@ -1009,10 +1094,10 @@ function loop(now){requestAnimationFrame(loop);const dt=Math.min(.05,(now-last)/
  if(mode==='play'&&!paused){T+=dt;update(dt);fxs.length;updHud(dt)}else if(mode!=='play')T+=dt;
  if(!paused){animWorld(mode==='play'?dt:dt);updCamera(dt)}
  updMusic(dt);renderer.render(scene,camera)}
-document.addEventListener('visibilitychange',()=>{if(document.hidden)music.pause()});
+document.addEventListener('visibilitychange',()=>{if(document.hidden){music.pause();skel.pause()}});
 placeMenu();$('#load').remove();$('#menu').hidden=false;document.querySelector('.card').classList.add('on');
 requestAnimationFrame(loop);
-window.__game={get mode(){return mode},startGame,scare,toggleHide,get P(){return P},get people(){return people},G,A,party,partyScare,setYaw:v=>yaw=v,music,setTime:v=>time=v,step:dt=>{update(dt);animWorld(dt);updCamera(dt);updHud(dt);renderer.render(scene,camera)}};
+window.__game={get mode(){return mode},startGame,scare,toggleHide,get P(){return P},get people(){return people},G,A,party,partyScare,setYaw:v=>yaw=v,music,skel,setTime:v=>time=v,step:dt=>{update(dt);animWorld(dt);updCamera(dt);updHud(dt);renderer.render(scene,camera)}};
 }
 </script>
 </body></html>
