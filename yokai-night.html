@@ -35,6 +35,11 @@ h1{font-size:clamp(38px,6vw,60px);color:var(--moon)}
 .nm{display:flex;align-items:baseline;gap:10px}.nm .go{margin-left:auto}
 .tg{display:none}
 .card p b{color:var(--c)}
+.card .fp{font-size:12px;color:var(--dim);border-top:1px solid rgba(246,231,184,.12);padding-top:6px;margin-top:2px}
+.card .fp.ok{color:#ffc860;font-weight:700}
+.kids{display:block;margin:10px auto 0;min-height:40px;padding:0 18px;border-radius:999px;border:1px solid rgba(246,231,184,.3);background:rgba(9,14,36,.6);font-weight:700;font-size:14px}
+.kids[aria-pressed="true"]{background:#ffc860;color:#0a1230;border-color:#ffc860}
+.fpsum{margin:10px 0 0;text-align:center;font-size:13px;color:#ffc860}
 .st{display:grid;grid-template-columns:auto minmax(0,1fr);gap:2px 10px;font-size:13px;color:var(--dim);align-items:center}
 .st i{display:block;height:6px;border-radius:3px;background:rgba(255,255,255,.1)}
 .st i b{display:block;height:100%;border-radius:3px;background:var(--c)}
@@ -49,6 +54,8 @@ h1{font-size:clamp(38px,6vw,60px);color:var(--moon)}
 <div id="menu" class="ov" hidden>
   <div class="mhead"><p class="kanji">百鬼夜行</p><h1>Yokai Night Parade</h1><p class="sub">Haunt the moonlit paddies, river and cedar wood until dawn, and seek allies in the northern mountains. Choose your yokai.</p></div>
   <div><div class="cards" id="cards"></div>
+  <button class="kids" id="bKids" aria-pressed="false">Kids mode: off</button>
+  <p class="fpsum" id="fpSum" hidden></p>
   <p class="keys">WASD or arrows move · drag or Q / E turn the camera · Space fright · F party scare · H or Shift hide · P pause · M sound</p></div>
 </div>
 
@@ -690,7 +697,10 @@ setInterval(()=>{if(!AC||muted||document.hidden||paused||!music.paused||!skel.pa
 
 /* ---------- state ---------- */
 let mode='menu',paused=false,P=null,people=[],choice='kappa',time=0,score=0,scares=0,combo=0,bestChain=0,lastScare=-99,cd=0,ushiShown=false,yaw=Math.PI/2,camDist=13,camEff=13,shake=0,T=0,maxDet=0,pcd=0,mtnShown=false,tipShown=false,senseTxt='';
-let best=0;try{best=+localStorage.getItem('yokai-night-best')||0}catch(e){}
+/* kids mode: no samurai, hunters, Gashadokuro or bone army; its own best score */
+let kids=false;try{kids=localStorage.getItem('yokai-night-kids')==='1'}catch(e){}
+const bestKey=()=>kids?'yokai-night-best-kids':'yokai-night-best';
+let best=0;const loadBest=()=>{try{best=+localStorage.getItem(bestKey())||0}catch(e){best=0}};loadBest();
 /* full-parade records: how many nights it gathered, the earliest it gathered (seconds into the night), which starting yokai have done it */
 let FREC={n:0,fast:0,by:[]},fullAt=0,fullNew=false;try{FREC=Object.assign(FREC,JSON.parse(localStorage.getItem('yokai-night-full')||'{}'))}catch(e){}
 const clockAt=t=>{const m=23*60+Math.floor(t);return String(Math.floor(m/60)%24).padStart(2,'0')+':'+String(m%60).padStart(2,'0')};
@@ -775,7 +785,7 @@ function updPerson(p,dt){
  if(p.armed)maxDet=Math.max(maxDet,p.state==='chase'||p.state==='strike'?1:p.detect);else maxDet=Math.max(maxDet,p.detect*.8)}
 
 /* ---------- gashadokuro ---------- */
-function updGasha(dt){
+function updGasha(dt){if(kids)return;
  const g=G.g,U=g.userData;
  if(!G.final&&time>=FINAL){G.final=true;if(G.state==='away')G.t=Math.min(G.t,6);else if(G.state!=='sink'){raiseArmy();banner('がしゃどくろ','Dawn is near. The Gashadokuro calls its bone army!',true);SFX.roar()}}
  if(G.state==='away'){if(G.final)G.t=Math.min(G.t,6);G.t-=dt;if(G.t<5&&G.t+dt>=5){banner('The ground trembles…','Something enormous is waking.',true);SFX.rumble()}if(G.t<5)shake=Math.max(shake,.15);
@@ -1001,13 +1011,13 @@ function startGame(k){audio();choice=k;const d=YK[k];document.documentElement.st
  P.g.rotation.set(0,0,0);
  yaw=Math.PI/2;time=0;score=0;scares=0;combo=0;bestChain=0;lastScare=-99;cd=0;ushiShown=false;shake=0;
  Object.assign(G,{state:'away',t:40,hunt:false,meter:0,final:false});G.g.visible=false;hideArmy();resetAllies();
- for(let i=0;i<13;i++)spawnPerson(pick(UNARMED));for(let i=0;i<3;i++)spawnPerson(Math.random()<.6?'samurai':'hunter');
+ for(let i=0;i<13;i++)spawnPerson(pick(UNARMED));if(!kids)for(let i=0;i<3;i++)spawnPerson(Math.random()<.6?'samurai':'hunter');
  mode='play';paused=false;$('#menu').hidden=true;$('#end').hidden=true;$('#pause').hidden=true;$('#hud').hidden=false;$('#atk').textContent=d.atk.split(' ').pop().replace(/^./,c=>c.toUpperCase());
  $('#best').textContent=best?'Best '+best.toLocaleString():'';
- banner(d.kj+' · '+d.name,'Scare villagers. Hide from blades. Survive until dawn.')}
-function toMenu(){mode='menu';paused=false;people.forEach(p=>scene.remove(p.g));people=[];G.g.visible=false;G.state='away';G.final=false;hideArmy();P=null;resetAllies();placeMenu();
+ banner(d.kj+' · '+d.name,kids?'Kids mode: no one can hurt you. Scare villagers until dawn!':'Scare villagers. Hide from blades. Survive until dawn.')}
+function toMenu(){mode='menu';paused=false;people.forEach(p=>scene.remove(p.g));people=[];G.g.visible=false;G.state='away';G.final=false;hideArmy();P=null;resetAllies();placeMenu();updFullUI();
  $('#menu').hidden=false;$('#hud').hidden=true;$('#end').hidden=true;$('#pause').hidden=true;document.documentElement.style.setProperty('--c',YK[choice].col);document.documentElement.style.setProperty('--v',0);hint('')}
-function endGame(won){if(mode!=='play')return;mode='end';const nb=score>best;if(nb){best=score;try{localStorage.setItem('yokai-night-best',best)}catch(e){}}
+function endGame(won){if(mode!=='play')return;mode='end';const nb=score>best;if(nb){best=score;try{localStorage.setItem(bestKey(),best)}catch(e){}}
  $('#hud').hidden=true;$('#end').hidden=false;hint('');document.documentElement.style.setProperty('--v',0);
  $('#eK').textContent=won?'夜明け':P.cause==='gasha'?'がしゃどくろ':P.cause==='skeleton'?'骸':'斬';
  $('#eT').textContent=won?'Dawn breaks':P.cause==='gasha'?'Devoured by the Gashadokuro':P.cause==='skeleton'?'Cut down by the bone army':'Cut down';
@@ -1029,7 +1039,7 @@ function update(dt){
  if(!tipShown&&time>14){tipShown=true;if(!party.length)banner('百鬼夜行','Yokai hide in the river, the town, the forest and the northern mountains. Find them to form a parade.')}
  if(!mtnShown&&P.z<-92){mtnShown=true;banner('山 · The mountains','Three yokai hide up here. Look for strange signs.')}
  if(time>=180&&!ushiShown){ushiShown=true;banner('丑三つ時','The witching hour. Every scare counts double.',true);SFX.bell()}
- maintT-=dt;if(maintT<=0){maintT=1.5;const un=people.filter(p=>!p.armed).length,ar=people.length-un,want=3+Math.floor(time/75);if(un<13)spawnPerson(pick(UNARMED));if(ar<want)spawnPerson(Math.random()<.6?'samurai':'hunter')}
+ maintT-=dt;if(maintT<=0){maintT=1.5;const un=people.filter(p=>!p.armed).length,ar=people.length-un,want=3+Math.floor(time/75);if(un<13)spawnPerson(pick(UNARMED));if(ar<want&&!kids)spawnPerson(Math.random()<.6?'samurai':'hunter')}
  if(time>=NIGHT&&!P.dead)endGame(true)}
 
 /* ---------- HUD & map ---------- */
@@ -1131,7 +1141,13 @@ $('#eAgain').addEventListener('click',()=>startGame(choice));$('#eMenu').addEven
 let menuSel='kappa';
 $('#cards').innerHTML=Object.entries(YK).map(([k,d])=>`<button class="card" data-k="${k}" style="--c:${d.col}"><div class="nm"><span class="kj">${d.kj}</span><h3>${d.name}</h3><span class="go">Play</span></div><p class="tg">${d.tag}</p>
 <div class="st">${['Speed','Fright','Stealth'].map((n,i)=>`<span>${n}</span><i><b style="width:${d.stats[i]*20}%"></b></i>`).join('')}</div>
-<p class="ad"><b>${d.atk}.</b> ${d.adesc}</p><p class="ad"><b>Hide.</b> ${d.hide}</p></button>`).join('');
+<p class="ad"><b>${d.atk}.</b> ${d.adesc}</p><p class="ad"><b>Hide.</b> ${d.hide}</p><p class="fp" data-fp="${k}"></p></button>`).join('');
+/* full-parade checklist on the select screen */
+function updFullUI(){document.querySelectorAll('.fp').forEach(e=>{const ok=FREC.by.includes(e.dataset.fp);e.classList.toggle('ok',ok);e.textContent=ok?'百鬼夜行 ✓ Full parade gathered':'○ Full parade not yet gathered'});
+ const f=$('#fpSum');f.hidden=!FREC.n;if(FREC.n)f.textContent=`百鬼夜行 · ${FREC.by.length}/${Object.keys(YK).length} yokai have led the full parade · ${FREC.n} full parade${FREC.n>1?'s':''} · earliest at ${clockAt(FREC.fast)}`}
+updFullUI();
+function updKidsUI(){const b=$('#bKids');b.setAttribute('aria-pressed',kids);b.textContent=kids?'Kids mode: on · no enemies':'Kids mode: off'}
+$('#bKids').addEventListener('click',()=>{kids=!kids;try{localStorage.setItem('yokai-night-kids',kids?'1':'0')}catch(e){}loadBest();updKidsUI()});updKidsUI();
 $('#cards').addEventListener('scroll',e=>{const w=e.target,cs=[...w.children];let bi=0,bd=1e9;cs.forEach((c,i)=>{const d=Math.abs(c.offsetLeft+c.offsetWidth/2-w.scrollLeft-w.clientWidth/2);if(d<bd){bd=d;bi=i}});menuSel=cs[bi].dataset.k;cs.forEach((c,i)=>c.classList.toggle('on',i===bi))},{passive:true});
 document.querySelectorAll('.card').forEach(c=>{const k=c.dataset.k;const sel=()=>{menuSel=k;document.querySelectorAll('.card').forEach(o=>o.classList.toggle('on',o===c))};c.addEventListener('pointerenter',sel);c.addEventListener('focus',sel);c.addEventListener('click',()=>startGame(k))});
 
